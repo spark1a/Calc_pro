@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calc Cloud Control</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    header {
+      background: #020617;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { font-size: 16px; margin: 0; letter-spacing: 0.5px; color: var(--accent); }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #064e3b;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 12px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 14px; margin: 0 0 10px 0; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 110px; }
+    button.btn {
+      background: var(--accent-dark);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button.btn:active { opacity: 0.8; }
+    button.btn-green { background: #059669; }
+    button.btn-amber { background: #d97706; }
+    button.btn-red { background: #dc2626; }
+    button.btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .preview-box {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      background: #020617;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      display: none;
+      margin-bottom: 10px;
+    }
+    .status {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0f172a;
+      border-left: 3px solid var(--accent);
+      margin-top: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .small-note { font-size: 11px; color: var(--muted); margin-top: -4px; margin-bottom: 10px; }
+    .live-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      min-height: 60px;
+      white-space: pre-wrap;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>CALC CLOUD HUB</h1>
+  <span class="badge" id="netBadge">Firebase Listo</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('tab-fotos', this)">1. IA & Fotos</button>
+  <button class="tab-btn" onclick="switchTab('tab-buzon', this)">2. Buzon Directo</button>
+  <button class="tab-btn" onclick="switchTab('tab-datos', this)">3. Nube / Datos</button>
+</div>
+
+<div class="container">
+
+  <!-- ==================== PESTAÑA 1: IA & FOTOS ==================== -->
+  <div id="tab-fotos" class="panel active">
+    <div class="card">
+      <h2>Configuracion Rapida Gemini (Local)</h2>
+      <label>API Key de Gemini (se guarda solo en tu navegador)</label>
+      <div class="row">
+        <input type="password" id="geminiKey" placeholder="Pega tu API Key aqui..." />
+        <button class="btn btn-outline" style="flex:0 0 auto;" onclick="guardarKey()">Guardar Key</button>
+      </div>
+      <div class="row">
+        <div>
+          <label>Modelo Gemini</label>
+          <select id="geminiModel">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Rapido/Preciso)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ligero)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Razonamiento)</option>
+          </select>
+        </div>
+        <div>
+          <label>Calidad Compresion Foto</label>
+          <select id="imgQuality">
+            <option value="640|0.65">Media (640px - Ideal ESP32)</option>
+            <option value="800|0.72">Alta (800px - Texto fino)</option>
+            <option value="480|0.55">Ligera (480px - Ultra rapida)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Capturar o Subir Imagen</h2>
+      <input type="file" id="fileInput" accept="image/*" onchange="procesarImagen(event)" />
+      <img id="imgPreview" class="preview-box" alt="Vista previa" />
+      <div class="small-note" id="imgInfo">Sin imagen seleccionada.</div>
+
+      <label>Prompt / Instruccion para la Foto</label>
+      <select id="fotoPromptTipo">
+        <option value="resolver">Resolver problema paso a paso (compacto)</option>
+        <option value="transcribir">Solo transcribir texto y formulas exactas</option>
+        <option value="resultado">Solo dar el resultado final con unidades</option>
+      </select>
+
+      <div class="row" style="margin-bottom: 10px;">
+        <button class="btn" onclick="analizarConGemini()">Analizar Foto con IA</button>
+      </div>
+
+      <label>Subir Foto Cruda a Ranura de Calculadora (para analizarla desde la ESP32)</label>
+      <div class="row">
+        <select id="slotSelect">
+          <option value="slot1">Ranura 1 (/fotos/slot1)</option>
+          <option value="slot2">Ranura 2 (/fotos/slot2)</option>
+          <option value="slot3">Ranura 3 (/fotos/slot3)</option>
+          <option value="slot4">Ranura 4 (/fotos/slot4)</option>
+          <option value="slot5">Ranura 5 (/fotos/slot5)</option>
+        </select>
+        <button class="btn btn-amber" onclick="subirFotoRanura()">Subir Foto a Ranura</button>
+      </div>
+      <div id="statusFoto" class="status" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Resultado Generado -> Enviar a Calculadora</h2>
+      <textarea id="resultadoIAWeb" placeholder="Aqui aparecera la respuesta o transcripcion de la foto..."></textarea>
+      <div class="row">
+        <button class="btn btn-green" onclick="enviarBuzon('calc1', document.getElementById('resultadoIAWeb').value)">Mandar a Calc 1</button>
+        <button class="btn btn-green" onclick="enviarBuzon('calc2', document.getElementById('resultadoIAWeb').value)">Mandar a Calc 2</button>
+        <button class="btn" onclick="enviarBuzon('ambas', document.getElementById('resultadoIAWeb').value)">Mandar a Ambas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PESTAÑA 2: BUZON DIRECTO ==================== -->
+  <div id="tab-buzon" class="panel">
+    <div class="card">
+      <h2>Enviar Mensaje de Texto a Calculadoras</h2>
+      <label>Escribe texto, formulas o respuestas (max ~400 caracteres para el editor)</label>
+      <textarea id="textoDirecto" placeholder="Ej: Paso 1: u = I*A = 2.5 * 0.04 = 0.1 A*m^2..."></textarea>
+      <div class="row">
+        <button class="btn btn-green" onclick="enviarBuzon('calc1', document.getElementById('textoDirecto').value)">Enviar a Calc 1</button>
+        <button class="btn btn-green" onclick="enviarBuzon('calc2', document.getElementById('textoDirecto').value)">Enviar a Calc 2</button>
+        <button class="btn" onclick="enviarBuzon('ambas', document.getElementById('textoDirecto').value)">Enviar a Ambas</button>
+      </div>
+      <div id="statusBuzon" class="status" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Monitor de Buzones en Vivo (Lo que hay en Firebase)</h2>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn btn-outline" onclick="leerBuzones()">Actualizar Buzones</button>
+        <button class="btn btn-red" onclick="limpiarBuzones()">Vaciar Buzones</button>
+      </div>
+      <label>Buzon Calc 1 (/buzon/calc1)</label>
+      <div class="live-box" id="viewCalc1">Pulsa "Actualizar Buzones" para ver...</div>
+      <label>Buzon Calc 2 (/buzon/calc2)</label>
+      <div class="live-box" id="viewCalc2">Pulsa "Actualizar Buzones" para ver...</div>
+    </div>
+  </div>
+
+  <!-- ==================== PESTAÑA 3: NUBE / DATOS ==================== -->
+  <div id="tab-datos" class="panel">
+    <div class="card">
+      <h2>Editor de Secciones en Firebase</h2>
+      <label>Selecciona la seccion a editar</label>
+      <div class="row">
+        <select id="seccionFirebase" onchange="cargarSeccionFirebase()">
+          <option value="/apuntes">Apuntes (/apuntes)</option>
+          <option value="/problemas">Banco de Problemas (/problemas)</option>
+          <option value="/diccionario">Diccionario de Figuras (/diccionario)</option>
+          <option value="/prompts">Prompts por Materia (/prompts)</option>
+        </select>
+        <button class="btn btn-outline" style="flex:0 0 auto;" onclick="cargarSeccionFirebase()">Cargar</button>
+      </div>
+      <div class="small-note" id="ayudaSeccion">
+        Apuntes: Usa "HOJA 1", "HOJA 2" en lineas solas para separar hojas. Cada linea es un apunte.
+      </div>
+      <textarea id="contenidoSeccion" style="min-height: 220px;" placeholder="Cargando datos desde Firebase..."></textarea>
+      <div class="row">
+        <button class="btn btn-green" onclick="guardarSeccionFirebase()">Guardar Cambios en Firebase</button>
+      </div>
+      <div id="statusDatos" class="status" style="display:none;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const FIREBASE_URL = "https://calculadora-de6c1-default-rtdb.firebaseio.com";
+  let base64ImagenActual = "";
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedKey = localStorage.getItem("gemini_api_key");
+    if (savedKey) document.getElementById("geminiKey").value = savedKey;
+    cargarSeccionFirebase();
+  });
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btn.classList.add("active");
+    if (tabId === "tab-buzon") leerBuzones();
+  }
+
+  function guardarKey() {
+    const k = document.getElementById("geminiKey").value.trim();
+    localStorage.setItem("gemini_api_key", k);
+    mostrarStatus("statusFoto", "API Key guardada localmente en este navegador.");
+  }
+
+  function mostrarStatus(id, msg) {
+    const el = document.getElementById(id);
+    el.style.display = "block";
+    el.textContent = msg;
+  }
+
+  function limpiarParaCalc(txt) {
+    return txt
+      .replace(/á/g, "a").replace(/é/g, "e").replace(/í/g, "i").replace(/ó/g, "o").replace(/ú/g, "u")
+      .replace(/Á/g, "A").replace(/É/g, "E").replace(/Í/g, "I").replace(/Ó/g, "O").replace(/Ú/g, "U")
+      .replace(/ñ/g, "n").replace(/Ñ/g, "N")
+      .replace(/\*\*/g, "")
+      .replace(/\$/g, "")
+      .trim();
+  }
+
+  // ==========================================
+  // COMPRESIÓN DE IMAGEN A BASE64 PURO
+  // ==========================================
+  function procesarImagen(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const [maxW, quality] = document.getElementById("imgQuality").value.split("|").map(Number);
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        let w = img.width;
+        let h = img.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        base64ImagenActual = dataUrl.split(",")[1];
+
+        const prev = document.getElementById("imgPreview");
+        prev.src = dataUrl;
+        prev.style.display = "block";
+
+        const kb = Math.round((base64ImagenActual.length * 3) / 4096);
+        document.getElementById("imgInfo").textContent = `Lista: ${w}x${h}px | Tamaño: ~${kb} KB`;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ==========================================
+  // ANALIZAR FOTO CON GEMINI DESDE LA WEB
+  // ==========================================
+  async function analizarConGemini() {
+    const apiKey = document.getElementById("geminiKey").value.trim();
+    if (!apiKey) {
+      mostrarStatus("statusFoto", "Error: Primero pega y guarda tu API Key de Gemini arriba.");
+      return;
+    }
+    if (!base64ImagenActual) {
+      mostrarStatus("statusFoto", "Error: Selecciona o toma una foto primero.");
+      return;
+    }
+
+    const model = document.getElementById("geminiModel").value;
+    const tipo = document.getElementById("fotoPromptTipo").value;
+    let instruccion = "Responde en ESPANOL sin asteriscos ni LaTeX (usa texto plano como raiz(x) o x^2). ";
+    if (tipo === "resolver") instruccion += "Resuelve el problema de la imagen paso a paso de forma ultra compacta y clara.";
+    else if (tipo === "transcribir") instruccion += "Transcribe el texto y formulas de la imagen exactamente, sin resolver ni explicar.";
+    else instruccion += "Escribe exclusivamente el resultado final numerico con sus unidades.";
+
+    mostrarStatus("statusFoto", "Consultando a Gemini...");
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { inline_data: { mime_type: "image/jpeg", data: base64ImagenActual } },
+              { text: instruccion }
+            ]
+          }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "Error HTTP " + res.status);
+
+      const texto = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sin respuesta.";
+      document.getElementById("resultadoIAWeb").value = limpiarParaCalc(texto);
+      mostrarStatus("statusFoto", "Listo. Revisa el texto abajo y envialo a Calc 1 o Calc 2.");
+    } catch (err) {
+      mostrarStatus("statusFoto", "Error Gemini: " + err.message);
+    }
+  }
+
+  // ==========================================
+  // SUBIR FOTO CRUDA A RANURA EN FIREBASE
+  // ==========================================
+  async function subirFotoRanura() {
+    if (!base64ImagenActual) {
+      mostrarStatus("statusFoto", "Error: Selecciona o toma una foto primero.");
+      return;
+    }
+    const slot = document.getElementById("slotSelect").value;
+    mostrarStatus("statusFoto", `Subiendo imagen a /fotos/${slot}...`);
+    try {
+      const res = await fetch(`${FIREBASE_URL}/fotos/${slot}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(base64ImagenActual)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      mostrarStatus("statusFoto", `Foto guardada en /fotos/${slot}. Ya puedes bajarla desde Menu 2/2 -> FOTO.`);
+    } catch (err) {
+      mostrarStatus("statusFoto", "Error subiendo foto: " + err.message);
+    }
+  }
+
+  // ==========================================
+  // BUZÓN FIREBASE (CALC 1 / CALC 2)
+  // ==========================================
+  async function enviarBuzon(destino, textoRaw) {
+    const limpio = limpiarParaCalc(textoRaw);
+    if (!limpio) {
+      mostrarStatus("statusBuzon", "Escribe un texto antes de enviar.");
+      mostrarStatus("statusFoto", "No hay texto para enviar.");
+      return;
+    }
+
+    const targets = destino === "ambas" ? ["calc1", "calc2"] : [destino];
+    mostrarStatus("statusBuzon", "Enviando a Firebase...");
+    mostrarStatus("statusFoto", "Enviando a Firebase...");
+
+    try {
+      for (const t of targets) {
+        await fetch(`${FIREBASE_URL}/buzon/${t}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto: limpio, nuevo: 1 })
+        });
+      }
+      const msgOk = `Enviado a ${destino.toUpperCase()} (${limpio.length} caracteres). Aparecera [MSJ!] en la calculadora.`;
+      mostrarStatus("statusBuzon", msgOk);
+      mostrarStatus("statusFoto", msgOk);
+      leerBuzones();
+    } catch (err) {
+      mostrarStatus("statusBuzon", "Error Firebase: " + err.message);
+      mostrarStatus("statusFoto", "Error Firebase: " + err.message);
+    }
+  }
+
+  async function leerBuzones() {
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch(`${FIREBASE_URL}/buzon/calc1.json`).then(r => r.json()),
+        fetch(`${FIREBASE_URL}/buzon/calc2.json`).then(r => r.json())
+      ]);
+      document.getElementById("viewCalc1").textContent = r1
+        ? `[Estado: ${r1.nuevo ? "SIN LEER" : "LEIDO"}]\n${r1.texto || "(vacio)"}`
+        : "(Sin datos)";
+      document.getElementById("viewCalc2").textContent = r2
+        ? `[Estado: ${r2.nuevo ? "SIN LEER" : "LEIDO"}]\n${r2.texto || "(vacio)"}`
+        : "(Sin datos)";
+    } catch (err) {
+      document.getElementById("viewCalc1").textContent = "Error al leer: " + err.message;
+    }
+  }
+
+  async function limpiarBuzones() {
+    await Promise.all([
+      fetch(`${FIREBASE_URL}/buzon/calc1.json`, { method: "PUT", body: JSON.stringify({ texto: "", nuevo: 0 }) }),
+      fetch(`${FIREBASE_URL}/buzon/calc2.json`, { method: "PUT", body: JSON.stringify({ texto: "", nuevo: 0 }) })
+    ]);
+    leerBuzones();
+  }
+
+  // ==========================================
+  // EDITOR DE APUNTES / PROBLEMAS / PROMPTS
+  // ==========================================
+  async function cargarSeccionFirebase() {
+    const ruta = document.getElementById("seccionFirebase").value;
+    const ayuda = document.getElementById("ayudaSeccion");
+    if (ruta === "/apuntes") ayuda.textContent = "Usa 'HOJA 1', 'HOJA 2' en lineas solas para paginar. Cada linea es un apunte.";
+    else if (ruta === "/problemas") ayuda.textContent = "Escribe 1 problema por linea (max 40).";
+    else if (ruta === "/diccionario") ayuda.textContent = "Escribe 1 descripcion de figura por linea, en el mismo orden que los problemas.";
+    else if (ruta === "/prompts") ayuda.textContent = "Formato exacto (max 4 lineas): NombreMateria | Instrucciones obligatorias";
+
+    const area = document.getElementById("contenidoSeccion");
+    area.value = "Descargando...";
+    try {
+      const res = await fetch(`${FIREBASE_URL}${ruta}.json`);
+      const data = await res.json();
+      area.value = data ? String(data) : "";
+    } catch (err) {
+      area.value = "";
+      mostrarStatus("statusDatos", "Error al cargar: " + err.message);
+    }
+  }
+
+  async function guardarSeccionFirebase() {
+    const ruta = document.getElementById("seccionFirebase").value;
+    const texto = document.getElementById("contenidoSeccion").value;
+    mostrarStatus("statusDatos", `Guardando ${ruta}...`);
+    try {
+      const res = await fetch(`${FIREBASE_URL}${ruta}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(texto)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      mostrarStatus("statusDatos", `Guardado correctamente en ${ruta}.`);
+    } catch (err) {
+      mostrarStatus("statusDatos", "Error al guardar: " + err.message);
+    }
+  }
+</script>
+</body>
+</html>
