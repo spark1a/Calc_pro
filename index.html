@@ -510,12 +510,10 @@
         fetch(`${FIREBASE_URL}/buzon/calc2.json`).then(r => r.json())
       ]);
       document.getElementById("viewCalc1").textContent = r1
-        ? `[Estado: ${r1.nuevo ? "SIN LEER" : "LEIDO"}]
-${r1.texto || "(vacio)"}`
+        ? `[Estado: ${r1.nuevo ? "SIN LEER" : "LEIDO"}]\n${r1.texto || "(vacio)"}`
         : "(Sin datos)";
       document.getElementById("viewCalc2").textContent = r2
-        ? `[Estado: ${r2.nuevo ? "SIN LEER" : "LEIDO"}]
-${r2.texto || "(vacio)"}`
+        ? `[Estado: ${r2.nuevo ? "SIN LEER" : "LEIDO"}]\n${r2.texto || "(vacio)"}`
         : "(Sin datos)";
     } catch (err) {
       document.getElementById("viewCalc1").textContent = "Error al leer: " + err.message;
