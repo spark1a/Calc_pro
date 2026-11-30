@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CASIO fx-82MS - S-V.P.A.M.</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 10px;
+    background: #141619;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .calc-body {
+    width: 350px;
+    background: linear-gradient(145deg, #3c414b, #2c3038);
+    border-radius: 22px 22px 38px 38px;
+    padding: 18px 18px 26px 18px;
+    box-shadow: 0 18px 35px rgba(0,0,0,0.75), inset 0 2px 3px rgba(255,255,255,0.18), inset 0 -4px 8px rgba(0,0,0,0.6);
+    border: 2px solid #22252b;
+    position: relative;
+  }
+  .header-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0 8px;
+    margin-bottom: 4px;
+  }
+  .casio-logo {
+    color: #e6e8ec;
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: 1.5px;
+  }
+  .model-name {
+    color: #d8dce3;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .svpam {
+    text-align: center;
+    color: #c87a82;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+  }
+  .lcd-bezel {
+    background: #1d2024;
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: inset 0 3px 7px rgba(0,0,0,0.85), 0 1px 1px rgba(255,255,255,0.1);
+    margin-bottom: 14px;
+  }
+  .lcd-screen-wrap {
+    background: #5b6952;
+    border: 3px solid #3c4437;
+    border-radius: 4px;
+    padding: 3px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+    transition: filter 0.15s;
+  }
+  canvas#lcd {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* BOTONERA SUPERIOR Y REPLAY */
+  .top-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.35fr 1fr 1fr;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .pill-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .lbl-top {
+    font-size: 8.5px;
+    font-weight: 800;
+    margin-bottom: 2px;
+    letter-spacing: 0.3px;
+    height: 10px;
+  }
+  .c-shift { color: #d9b45b; }
+  .c-alpha { color: #d66874; }
+  .c-white { color: #cfd4dc; }
+  .c-blue  { color: #68a5d6; }
+
+  .btn-pill {
+    width: 44px;
+    height: 19px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(180deg, #b8bec7, #8b929c);
+    box-shadow: 0 3px 0 #1f2227, inset 0 1px 1px rgba(255,255,255,0.7);
+    cursor: pointer;
+  }
+  .btn-pill:active, .btn-sci:active, .btn-num:active, .replay-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #181a1e;
+  }
+
+  /* REPLAY PAD */
+  .replay-pad {
+    width: 74px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #b8bec7, #888f99);
+    box-shadow: 0 4px 0 #1e2126, inset 0 2px 2px rgba(255,255,255,0.75);
+    position: relative;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .replay-label {
+    font-size: 8px;
+    font-weight: 800;
+    color: #484d54;
+    pointer-events: none;
+  }
+  .replay-btn {
+    position: absolute;
+    background: transparent;
+    border: none;
+    color: #363a40;
+    font-size: 9px;
+    font-weight: 900;
+    cursor: pointer;
+    padding: 0;
+  }
+  .rep-up    { top: 1px; left: 22px; width: 30px; height: 16px; }
+  .rep-down  { bottom: 1px; left: 22px; width: 30px; height: 16px; }
+  .rep-left  { left: 1px; top: 14px; width: 20px; height: 26px; }
+  .rep-right { right: 1px; top: 14px; width: 20px; height: 26px; }
+
+  /* FILAS CIENTÍFICAS (6 COLUMNAS) */
+  .sci-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px 5px;
+    margin-bottom: 12px;
+  }
+  .key-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sub-labels {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    font-weight: 800;
+    padding: 0 1px;
+    height: 10px;
+    margin-bottom: 1px;
+  }
+  .sub-center {
+    justify-content: center;
+  }
+  .btn-sci {
+    width: 100%;
+    height: 23px;
+    border-radius: 5px;
+    border: none;
+    background: linear-gradient(180deg, #32363e, #1f2228);
+    color: #f1f3f6;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #121417, inset 0 1px 1px rgba(255,255,255,0.22);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* FILAS NUMÉRICAS (5 COLUMNAS) */
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px 6px;
+  }
+  .btn-num {
+    width: 100%;
+    height: 29px;
+    border-radius: 6px;
+    border: none;
+    background: linear-gradient(180deg, #8e95a0, #6f7681);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 3px 0 #1e2126, inset 0 1px 1px rgba(255,255,255,0.55);
+    cursor: pointer;
+    padding: 0;
+  }
+  .btn-red {
+    background: linear-gradient(180deg, #c95b63, #9e3d44);
+    color: #fff;
+    font-size: 12px;
+  }
+  .btn-op {
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="calc-body">
+  <div class="header-brand">
+    <span class="casio-logo">CASIO</span>
+    <span class="model-name">fx-82MS</span>
+  </div>
+  <div class="svpam">S-V.P.A.M.</div>
+
+  <div class="lcd-bezel">
+    <div class="lcd-screen-wrap" id="lcdWrap">
+      <canvas id="lcd" width="284" height="76"></canvas>
+    </div>
+  </div>
+
+  <!-- CONTROLES SUPERIORES -->
+  <div class="top-controls">
+    <div class="pill-wrap">
+      <span class="lbl-top c-shift">SHIFT</span>
+      <button class="btn-pill" data-key="SHIFT"></button>
+    </div>
+    <div class="pill-wrap">
+      <span class="lbl-top c-alpha">ALPHA</span>
+      <button class="btn-pill" data-key="ALPHA"></button>
+    </div>
+    <div class="replay-pad">
+      <span class="replay-label">REPLAY</span>
+      <button class="replay-btn rep-up" data-key="UP">▲</button>
+      <button class="replay-btn rep-down" data-key="DOWN">▼</button>
+      <button class="replay-btn rep-left" data-key="LEFT">◀</button>
+      <button class="replay-btn rep-right" data-key="RIGHT">▶</button>
+    </div>
+    <div class="pill-wrap">
+      <span class="lbl-top c-white">MODE <span class="c-shift">CLR</span></span>
+      <button class="btn-pill" data-key="MODE"></button>
+    </div>
+    <div class="pill-wrap">
+      <span class="lbl-top c-white">ON</span>
+      <button class="btn-pill" data-key="ON"></button>
+    </div>
+  </div>
+
+  <!-- TECLAS CIENTÍFICAS -->
+  <div class="sci-grid">
+    <!-- Fila 1 -->
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">x!</span></div>
+      <button class="btn-sci" data-key="x^-1">x⁻¹</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">nPr</span></div>
+      <button class="btn-sci" data-key="nCr">nCr</button>
+    </div>
+    <div></div>
+    <div></div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift">Rec(</span><span class="c-alpha">:</span></div>
+      <button class="btn-sci" data-key="Pol(">Pol(</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">³√</span></div>
+      <button class="btn-sci" data-key="x^3">x³</button>
+    </div>
+
+    <!-- Fila 2 -->
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">d/c</span></div>
+      <button class="btn-sci" data-key="a b/c">a b/c</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-sci" data-key="RAIZ">√</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-sci" data-key="x^2">x²</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">ˣ√</span></div>
+      <button class="btn-sci" data-key="^">^</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">10ˣ</span></div>
+      <button class="btn-sci" data-key="log">log</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift">eˣ</span><span class="c-alpha">e</span></div>
+      <button class="btn-sci" data-key="ln">ln</button>
+    </div>
+
+    <!-- Fila 3 -->
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift"></span><span class="c-alpha">A</span></div>
+      <button class="btn-sci" data-key="(-)">(-)</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift">←</span><span class="c-alpha">B</span></div>
+      <button class="btn-sci" data-key="°¨¨">° ' "</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift"></span><span class="c-alpha">C</span></div>
+      <button class="btn-sci" data-key="hyp">hyp</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift">sin⁻¹</span><span class="c-alpha">D</span></div>
+      <button class="btn-sci" data-key="Sin">sin</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift">cos⁻¹</span><span class="c-alpha">E</span></div>
+      <button class="btn-sci" data-key="cos">cos</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift">tan⁻¹</span><span class="c-alpha">F</span></div>
+      <button class="btn-sci" data-key="tan">tan</button>
+    </div>
+
+    <!-- Fila 4 -->
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">STO</span></div>
+      <button class="btn-sci" data-key="RCL">RCL</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">←</span></div>
+      <button class="btn-sci" data-key="ENG">ENG</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-sci" data-key="(">(</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift"></span><span class="c-alpha">X</span></div>
+      <button class="btn-sci" data-key=")">)</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift">;</span><span class="c-alpha">Y</span></div>
+      <button class="btn-sci" data-key=",">,</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"><span class="c-shift">M-</span><span class="c-alpha">M</span></div>
+      <button class="btn-sci" data-key="M+">M+</button>
+    </div>
+  </div>
+
+  <!-- TECLAS NUMÉRICAS -->
+  <div class="num-grid">
+    <!-- Fila 1 -->
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num" data-key="7">7</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num" data-key="8">8</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num" data-key="9">9</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">INS</span></div>
+      <button class="btn-num btn-red" data-key="DEL">DEL</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">OFF</span></div>
+      <button class="btn-num btn-red" data-key="AC">AC</button>
+    </div>
+
+    <!-- Fila 2 -->
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num" data-key="4">4</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num" data-key="5">5</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num" data-key="6">6</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num btn-op" data-key="*">×</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num btn-op" data-key="/">÷</button>
+    </div>
+
+    <!-- Fila 3 -->
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">S-SUM</span></div>
+      <button class="btn-num" data-key="1">1</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">S-VAR</span></div>
+      <button class="btn-num" data-key="2">2</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num" data-key="3">3</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num btn-op" data-key="+">+</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels"></div>
+      <button class="btn-num btn-op" data-key="-">−</button>
+    </div>
+
+    <!-- Fila 4 -->
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">Rnd</span></div>
+      <button class="btn-num" data-key="0">0</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">Ran#</span></div>
+      <button class="btn-num" data-key=".">.</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">π</span></div>
+      <button class="btn-num" data-key="EXP">EXP</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">DRG►</span></div>
+      <button class="btn-num" data-key="ANS">Ans</button>
+    </div>
+    <div class="key-cell">
+      <div class="sub-labels sub-center"><span class="c-shift">%</span></div>
+      <button class="btn-num btn-op" data-key="=">=</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// CONFIGURACIÓN DE RED Y API (IDÉNTICA AL ESP32)
+// ==========================================
+let ES_CALC_1 = localStorage.getItem("es_calc_1") !== "false"; // true = Calc 1 | false = Calc 2
+const urlFirebase = "https://calculadora-de6c1-default-rtdb.firebaseio.com";
+const apiKey1 = "AQ.Ab8RN6JrHgMv-LVFV_8Y8zKzjxKMdUwZqZZ3hw5cRFiZcChBvg";
+const apiKey2 = "AQ.Ab8RN6J3Cj43rR6LVQFjEs8FFti8rQmsLQz8JpWct_ccj9VMfw";
+let usarApiSecundaria = false;
+let wifiConectado = false;
+
+// ==========================================
+// EMULADOR DE SPRITE TFT_eSPI (284 x 76)
+// ==========================================
+const canvas = document.getElementById("lcd");
+const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+const COLOR_FONDO  = "#5b6952";
+const COLOR_TEXTO  = "#080c06";
+const COLOR_CURSOR = "#495641";
+const COLOR_GEMINI = "#152210";
+
+// Fuente bitmap exacta 5x7 para replicar Adafruit_GFX
+const FONT5X7 = {
+  ' ': [0,0,0,0,0], '!': [0,0,95,0,0], '"': [0,7,0,7,0], '#': [20,127,20,127,20],
+  '$': [36,42,127,42,18], '%': [35,19,8,100,98], '&': [54,73,85,34,80], '\'':[0,5,3,0,0],
+  '(': [0,28,34,65,0], ')': [0,65,34,28,0], '*': [20,8,62,8,20], '+': [8,8,62,8,8],
+  ',': [0,80,48,0,0], '-': [8,8,8,8,8], '.': [0,96,96,0,0], '/': [32,16,8,4,2],
+  '0': [62,81,73,69,62], '1': [0,66,127,64,0], '2': [66,97,81,73,70], '3': [33,65,69,75,49],
+  '4': [24,20,18,127,16], '5': [39,69,69,69,57], '6': [60,74,73,73,48], '7': [1,113,9,5,3],
+  '8': [54,73,73,73,54], '9': [6,73,73,41,30], ':': [0,54,54,0,0], ';': [0,86,54,0,0],
+  '<': [8,20,34,65,0], '=': [20,20,20,20,20], '>': [0,65,34,20,8], '?': [2,1,81,9,6],
+  '@': [50,73,121,65,62], 'A': [126,17,17,17,126], 'B': [127,73,73,73,54], 'C': [62,65,65,65,34],
+  'D': [127,65,65,34,28], 'E': [127,73,73,73,65], 'F': [127,9,9,9,1], 'G': [62,65,73,73,122],
+  'H': [127,8,8,8,127], 'I': [0,65,127,65,0], 'J': [32,64,65,63,1], 'K': [127,8,20,34,65],
+  'L': [127,64,64,64,64], 'M': [127,2,12,2,127], 'N': [127,4,8,16,127], 'O': [62,65,65,65,62],
+  'P': [127,9,9,9,6], 'Q': [62,65,81,33,94], 'R': [127,9,25,41,70], 'S': [70,73,73,73,49],
+  'T': [1,1,127,1,1], 'U': [63,64,64,64,63], 'V': [31,32,64,32,31], 'W': [63,64,56,64,63],
+  'X': [99,20,8,20,99], 'Y': [7,8,112,8,7], 'Z': [97,81,73,69,67], '[': [0,127,65,65,0],
+  '\\':[2,4,8,16,32], ']': [0,65,65,127,0], '^': [4,2,1,2,4], '_': [64,64,64,64,64],
+  '`': [0,1,2,4,0], 'a': [32,84,84,84,120], 'b': [127,72,68,68,56], 'c': [56,68,68,68,32],
+  'd': [56,68,68,72,127], 'e': [56,84,84,84,24], 'f': [8,126,9,1,2], 'g': [12,82,82,82,62],
+  'h': [127,8,4,4,120], 'i': [0,68,125,64,0], 'j': [32,64,68,61,0], 'k': [127,16,40,68,0],
+  'l': [0,65,127,64,0], 'm': [124,4,24,4,120], 'n': [124,8,4,4,120], 'o': [56,68,68,68,56],
+  'p': [124,20,20,20,8], 'q': [8,20,20,24,124], 'r': [124,8,4,4,8], 's': [72,84,84,84,32],
+  't': [4,63,68,64,32], 'u': [60,64,64,32,124], 'v': [28,32,64,32,28], 'w': [60,64,48,64,60],
+  'x': [68,40,16,40,68], 'y': [12,80,80,80,60], 'z': [68,100,84,76,68], '{': [0,8,54,65,0],
+  '|': [0,0,127,0,0], '}': [0,65,54,8,0], '~': [16,8,8,16,8]
+};
+
+const spr = {
+  cx: 0, cy: 0, size: 1, fg: COLOR_TEXTO, bg: null,
+  fillSprite(color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 284, 76);
+  },
+  fillRect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+  },
+  drawRect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, 1);
+    ctx.fillRect(x, y + h - 1, w, 1);
+    ctx.fillRect(x, y, 1, h);
+    ctx.fillRect(x + w - 1, y, 1, h);
+  },
+  drawFastHLine(x, y, w, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), 1);
+  },
+  drawFastVLine(x, y, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), 1, Math.floor(h));
+  },
+  drawPixel(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), 1, 1);
+  },
+  drawLine(x0, y0, x1, y1, color) {
+    x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.floor(x1); y1 = Math.floor(y1);
+    let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+    let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    ctx.fillStyle = color;
+    while (true) {
+      ctx.fillRect(x0, y0, 1, 1);
+      if (x0 === x1 && y0 === y1) break;
+      let e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  },
+  drawCircle(xm, ym, r, color) {
+    let x = -r, y = 0, err = 2 - 2 * r;
+    ctx.fillStyle = color;
+    do {
+      ctx.fillRect(xm - x, ym + y, 1, 1);
+      ctx.fillRect(xm - y, ym - x, 1, 1);
+      ctx.fillRect(xm + x, ym - y, 1, 1);
+      ctx.fillRect(xm + y, ym + x, 1, 1);
+      r = err;
+      if (r <= y) err += ++y * 2 + 1;
+      if (r > x || err > y) err += ++x * 2 + 1;
+    } while (x < 0);
+  },
+  drawRoundRect(x, y, w, h, r, color) {
+    this.drawFastHLine(x + 1, y, w - 2, color);
+    this.drawFastHLine(x + 1, y + h - 1, w - 2, color);
+    this.drawFastVLine(x, y + 1, h - 2, color);
+    this.drawFastVLine(x + w - 1, y + 1, h - 2, color);
+  },
+  fillTriangle(x0, y0, x1, y1, x2, y2, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.closePath(); ctx.fill();
+  },
+  setTextColor(fg, bg = null) { this.fg = fg; this.bg = bg; },
+  setTextSize(s) { this.size = s; },
+  setCursor(x, y) { this.cx = Math.floor(x); this.cy = Math.floor(y); },
+  getCursorX() { return this.cx; },
+  print(val) {
+    const str = String(val);
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === '\n') {
+        this.cx = 5;
+        this.cy += 8 * this.size;
+        continue;
+      }
+      if (esGlifo(ch)) {
+        dibujarGlifo(ch, this.cx, this.cy, this.fg);
+        this.cx += 6 * this.size;
+        continue;
+      }
+      const glyph = FONT5X7[ch] || FONT5X7['?'];
+      if (this.bg) {
+        ctx.fillStyle = this.bg;
+        ctx.fillRect(this.cx, this.cy, 6 * this.size, 8 * this.size);
+      }
+      ctx.fillStyle = this.fg;
+      for (let col = 0; col < 5; col++) {
+        const line = glyph[col];
+        for (let row = 0; row < 7; row++) {
+          if (line & (1 << row)) {
+            ctx.fillRect(this.cx + col * this.size, this.cy + row * this.size, this.size, this.size);
+          }
+        }
+      }
+      this.cx += 6 * this.size;
+    }
+  }
+};
+
+function esGlifo(c) {
+  const code = c.charCodeAt(0);
+  return (code >= 1 && code <= 8) || code === 11 || code === 12 || (code >= 14 && code <= 18);
+}
+
+function dibujarGlifo(c, x, y, color) {
+  if (c === '\x04') { spr.drawLine(x, y + 4, x + 1, y + 4, color); spr.drawLine(x + 1, y + 4, x + 3, y + 7, color); spr.drawLine(x + 3, y + 7, x + 5, y - 1, color); spr.drawLine(x + 5, y - 1, x + 7, y - 1, color); }
+  else if (c === '\x01') { spr.drawPixel(x + 3, y, color); spr.drawPixel(x + 4, y, color); spr.drawPixel(x + 5, y, color); spr.drawPixel(x + 2, y + 1, color); spr.drawPixel(x + 3, y + 1, color); spr.drawLine(x + 2, y + 2, x + 2, y + 7, color); spr.drawLine(x + 3, y + 2, x + 3, y + 7, color); spr.drawPixel(x + 2, y + 8, color); spr.drawPixel(x + 3, y + 8, color); spr.drawPixel(x + 1, y + 9, color); spr.drawPixel(x, y + 9, color); }
+  else if (c === '\x03') { spr.drawPixel(x + 3, y, color); spr.drawPixel(x + 4, y, color); spr.drawPixel(x + 5, y, color); spr.drawPixel(x + 2, y + 1, color); spr.drawPixel(x + 3, y + 1, color); spr.drawLine(x + 2, y + 2, x + 2, y + 7, color); spr.drawLine(x + 3, y + 2, x + 3, y + 7, color); spr.drawPixel(x + 2, y + 8, color); spr.drawPixel(x + 3, y + 8, color); spr.drawPixel(x + 1, y + 9, color); spr.drawPixel(x, y + 9, color); spr.drawCircle(x + 2, y + 4, 2, color); }
+  else if (c === '\x02') { spr.drawLine(x, y, x + 6, y, color); spr.drawLine(x, y + 1, x + 6, y + 1, color); spr.drawLine(x + 1, y + 1, x + 4, y + 4, color); spr.drawLine(x, y + 1, x + 3, y + 4, color); spr.drawLine(x + 4, y + 4, x + 1, y + 7, color); spr.drawLine(x + 3, y + 4, x, y + 7, color); spr.drawLine(x, y + 7, x + 6, y + 7, color); spr.drawLine(x, y + 8, x + 6, y + 8, color); }
+  else if (c === '\x05') { spr.drawLine(x + 3, y, x, y + 7, color); spr.drawLine(x + 3, y, x + 6, y + 7, color); spr.drawLine(x, y + 7, x + 6, y + 7, color); }
+  else if (c === '\x06') { spr.drawRoundRect(x + 1, y, 5, 8, 2, color); spr.drawLine(x + 1, y + 4, x + 5, y + 4, color); }
+  else if (c === '\x07') { spr.drawLine(x, y + 2, x, y + 9, color); spr.drawLine(x, y + 6, x + 4, y + 6, color); spr.drawLine(x + 4, y + 2, x + 4, y + 6, color); }
+  else if (c === '\x08') { spr.drawCircle(x + 3, y + 3, 2, color); spr.drawPixel(x + 3, y + 5, COLOR_FONDO); spr.drawLine(x, y + 6, x + 2, y + 6, color); spr.drawLine(x + 4, y + 6, x + 6, y + 6, color); }
+  else if (c === '\x0B') { spr.drawLine(x, y + 1, x + 6, y + 1, color); spr.drawLine(x + 1, y + 1, x + 1, y + 7, color); spr.drawLine(x + 4, y + 1, x + 4, y + 7, color); }
+  else if (c === '\x0C') { spr.drawCircle(x + 2, y + 4, 2, color); spr.drawCircle(x + 5, y + 4, 2, color); }
+  else if (c === '\x0E') { spr.drawLine(x, y + 1, x + 6, y + 1, color); spr.drawLine(x, y + 1, x + 3, y + 8, color); spr.drawLine(x + 6, y + 1, x + 3, y + 8, color); }
+  else if (c === '\x0F') { spr.drawCircle(x + 3, y + 4, 3, color); spr.drawLine(x + 3, y, x + 3, y + 8, color); }
+  else if (c === '\x10') { spr.drawCircle(x + 3, y + 5, 2, color); spr.drawLine(x + 3, y + 3, x + 5, y + 1, color); spr.drawPixel(x + 4, y, color); spr.drawPixel(x + 3, y, color); }
+  else if (c === '\x11') { spr.drawLine(x + 1, y, x + 4, y, color); spr.drawLine(x + 4, y, x + 4, y + 2, color); spr.drawLine(x + 4, y + 2, x + 1, y + 5, color); spr.drawLine(x + 1, y + 5, x + 4, y + 5, color); }
+}
+
+// ==========================================
+// MAPA DE LETRAS ALFA (IDÉNTICO AL ESP32)
+// ==========================================
+const mapAlpha = {
+  "a b/c": "A", "RAIZ": "B", "x^2": "C", "^": "D", "log": "E", "ln": "F",
+  "(-)": "G", "°¨¨": "H", "hyp": "I", "Sin": "J", "cos": "K", "tan": "L",
+  "RCL": "M", "ENG": "N", "(": "O",   ")": "P",   ",": "Q",   "M+": "R",
+  "7": "S",   "8": "T",   "9": "U",
+  "4": "V",   "5": "W",   "6": "X",
+  "1": "1",   "2": "2",   "3": "3",
+  "0": "0",   ".": ".",   "+": "+",   "-": "-",   "*": "Y",   "/": "Z"
+};
+
+
+// ==========================================
+// VARIABLES DE ESTADO DEL SISTEMA
+// ==========================================
+let nivelBrillo = 0;
+let brilloGuardado = 220;
+let pantallaSuspendida = true;
+let cursorVisible = true;
+let teclaPresionadaActiva = "";
+
+let modoSecreto = false;
+let letrasMinusculas = false;
+let shiftActivo = false;
+let estadoSistema = 0; // 0=Menu, 2=EditorIA, 3=BancoPreguntas
+let subPantalla = "NORMAL";
+
+let menuCursor = 0;
+let paginaMenu = 0;
+
+let subModoTeclado = 0; // 0=MATH, 1=A-Z, 2=V-SCI, 3=V-ABC
+let cursorVirtualX = 1;
+let cursorVirtualY = 0;
+let focoEnTextoVirtual = false;
+
+let indiceModeloAI = parseInt(localStorage.getItem("modelo") || "1");
+const modelosAI = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
+const nombresCortosAI = ["Lite", "Hydro", "flash"];
+
+let historialIA = ["", "", ""];
+let historialFalso = [];
+let indiceReplay = 0;
+let ansFalso = 0;
+
+let historialTeclas = "";
+let operacionFalsa = "";
+let cursorFalso = 0;
+let resultadoFalso = "0.";
+const laClave = "33EXPEXP=";
+let mensaje = "";
+let cacheRespuestaIA = "";
+
+let indicePromptProfe = parseInt(localStorage.getItem("profe") || "0");
+let nombresPromptProfe = ["Elec/Mag", "Calculo", "Quim/Termo", "General"];
+let textosPromptProfe = [
+  "REGLAS OBLIGATORIAS: 1) Si hay vectores 3D (i,j,k), MUESTRA LA MATRIZ DEL DETERMINANTE 3x3 del producto cruz antes del resultado. 2) En Espiras, calcula primero el Momento Magnetico (u = I*A) como vector, y luego la Torca (T = u x B). 3) En problemas de orbitas (Bohr), usa T = 2*pi*r/v e I = q/T. 4) En aceleracion angular, muestra el calculo del Momento de Inercia (I) antes de usar alfa = Torca / I. 5) Usa m_proton = 1.672x10^-27 kg y q = 1.602x10^-19 C. ",
+  "REGLAS OBLIGATORIAS: 1) Muestra cada regla de derivacion o integracion aplicada de forma ultra compacta. 2) Evalua limites paso a paso. 3) Da el resultado exacto en fraccion o radical antes del decimal. ",
+  "REGLAS OBLIGATORIAS: 1) Verifica balanceo quimico y unidades (Kelvin, atm, L) antes de sustituir. 2) Muestra pesos moleculares o constantes R usadas. 3) Indica reactivo limitante o estado final con unidades. ",
+  "REGLAS OBLIGATORIAS: Responde directo, estructurado y preciso sin introducciones ni relleno. "
+];
+
+let preguntaGuardada = "";
+let respuestaGuardada = "";
+let cursorPregunta = 0;
+let scrollEditY = 0;
+let seguirCursor = true;
+const MAX_LETRAS = 400;
+
+let bancoProblemas = [];
+let indicePregunta = 0;
+let modoBancoExamen = false;
+let contextoSeguimientoIA = "";
+let bancoDiccionario = [];
+let bancoApuntes = [];
+let hojaApuntes = [];
+let totalHojasApuntes = 1;
+let fotoParaEdicion = -2;
+
+let bufferFotoUnica = "";
+let slotFotoEnRAM = -1;
+
+let mensajeBuzon = "";
+let hayMensajeNuevo = false;
+
+// ==========================================
+// FIREBASE REST API (FETCH REAL)
+// ==========================================
+async function firebaseGET(ruta) {
+  try {
+    const r = await fetch(urlFirebase + ruta + ".json");
+    if (!r.ok) return "";
+    const txt = await r.text();
+    wifiConectado = true;
+    return txt;
+  } catch (e) {
+    return "";
+  }
+}
+
+async function firebasePUT(ruta, dataObj) {
+  try {
+    const r = await fetch(urlFirebase + ruta + ".json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dataObj)
+    });
+    return r.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function decodificarJsonString(raw) {
+  if (!raw || raw === "null") return "";
+  try {
+    const parsed = JSON.parse(raw);
+    return typeof parsed === "string" ? parsed : String(parsed);
+  } catch (e) {
+    return raw.replace(/^"|"$/g, "");
+  }
+}
+
+function liberarMemoriaSecciones() {
+  bancoProblemas = [];
+  bancoApuntes = [];
+  hojaApuntes = [];
+  bancoDiccionario = [];
+  bufferFotoUnica = "";
+  slotFotoEnRAM = -1;
+}
+
+async function checarNotificacionBuzon() {
+  if (!modoSecreto || pantallaSuspendida) return;
+  const rutaFlag = ES_CALC_1 ? "/buzon/calc1/nuevo" : "/buzon/calc2/nuevo";
+  const resp = (await firebaseGET(rutaFlag)).trim();
+  const nuevoEstado = (resp === "1" || resp === "true" || resp === '"1"');
+  if (nuevoEstado !== hayMensajeNuevo) {
+    hayMensajeNuevo = nuevoEstado;
+    renderActual();
+  }
+}
+setInterval(checarNotificacionBuzon, 8000);
+
+async function enviarMensajeFirebase(texto) {
+  spr.fillRect(35, 24, 214, 26, COLOR_TEXTO);
+  spr.setTextColor(COLOR_FONDO, COLOR_TEXTO);
+  spr.setTextSize(1);
+  spr.setCursor(55, 33);
+  spr.print("Enviando a hermana...");
+
+  const destino = ES_CALC_1 ? "/buzon/calc2" : "/buzon/calc1";
+  const limpio = limpiarTexto(texto);
+  const ok1 = await firebasePUT(destino + "/texto", limpio);
+  const ok2 = await firebasePUT(destino + "/nuevo", 1);
+
+  spr.fillRect(35, 24, 214, 26, COLOR_TEXTO);
+  spr.setCursor(65, 33);
+  spr.print((ok1 && ok2) ? "ENVIADO A NUBE OK!" : "ERROR AL ENVIAR");
+  await new Promise(r => setTimeout(r, 900));
+}
+
+async function cargarProblemasFirebase(esExamen) {
+  modoBancoExamen = esExamen;
+  spr.fillSprite(COLOR_FONDO);
+  spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+  spr.setTextSize(1);
+  spr.setCursor(55, 32);
+  spr.print(esExamen ? "Descargando Examen..." : "Descargando Problemas...");
+
+  const raw = await firebaseGET(esExamen ? "/examen" : "/problemas");
+  const payload = decodificarJsonString(raw);
+  bancoProblemas = [];
+  if (payload) {
+    payload.split("\n").forEach(l => {
+      l = l.trim();
+      if (l.length > 0 && bancoProblemas.length < 40) bancoProblemas.push(limpiarTexto(l));
+    });
+  }
+  indicePregunta = 0;
+}
+
+async function cargarApuntesFirebase() {
+  spr.fillSprite(COLOR_FONDO);
+  spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+  spr.setTextSize(1);
+  spr.setCursor(60, 32);
+  spr.print("Descargando Apuntes...");
+
+  const raw = await firebaseGET("/apuntes");
+  const payload = decodificarJsonString(raw);
+  bancoApuntes = [];
+  hojaApuntes = [];
+  totalHojasApuntes = 1;
+  if (payload) {
+    payload.split("\n").forEach(l => {
+      l = l.trim();
+      if (!l) return;
+      if (l.toUpperCase().startsWith("HOJA ")) {
+        totalHojasApuntes = Math.max(1, parseInt(l.substring(5)) || 1);
+      } else if (bancoApuntes.length < 40) {
+        hojaApuntes.push(totalHojasApuntes);
+        bancoApuntes.push(limpiarTexto(l));
+      }
+    });
+  }
+}
+
+async function cargarDiccionarioFirebase() {
+  spr.fillSprite(COLOR_FONDO);
+  spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+  spr.setTextSize(1);
+  spr.setCursor(55, 32);
+  spr.print("Descargando Figuras...");
+
+  const raw = await firebaseGET("/diccionario");
+  const payload = decodificarJsonString(raw);
+  bancoDiccionario = [];
+  if (payload) {
+    payload.split("\n").forEach(l => {
+      l = l.trim();
+      if (l && bancoDiccionario.length < 40) bancoDiccionario.push(limpiarTexto(l));
+    });
+  }
+}
+
+async function sincronizarPromptsFirebase() {
+  const raw = await firebaseGET("/prompts");
+  const payload = decodificarJsonString(raw);
+  if (!payload) return;
+  let idx = 0;
+  payload.split("\n").forEach(l => {
+    l = l.trim();
+    const sep = l.indexOf("|");
+    if (sep !== -1 && idx < 4) {
+      const nom = l.substring(0, sep).trim();
+      const txt = l.substring(sep + 1).trim();
+      if (nom && txt) {
+        nombresPromptProfe[idx] = nom;
+        textosPromptProfe[idx] = txt + " ";
+        idx++;
+      }
+    }
+  });
+}
+
+// ==========================================
+// LIMPIEZA DE TEXTO Y TOKENS
+// ==========================================
+function reemplazarPalabraSegura(txt, palabra, token) {
+  const re = new RegExp("\\b" + palabra + "\\b", "g");
+  return txt.replace(re, token);
+}
+
+function limpiarTexto(txt) {
+  txt = txt.replace(/\r/g, "")
+    .replace(/á/g, "a").replace(/é/g, "e").replace(/í/g, "i").replace(/ó/g, "o").replace(/ú/g, "u")
+    .replace(/Á/g, "A").replace(/É/g, "E").replace(/Í/g, "I").replace(/Ó/g, "O").replace(/Ú/g, "U")
+    .replace(/ñ/g, "n").replace(/Ñ/g, "N").replace(/¿/g, "").replace(/¡/g, "")
+    .replace(/²/g, "\x11").replace(/³/g, "^3").replace(/\$/g, "")
+    .replace(/\\raiz/g, "\x04").replace(/\\sqrt/g, "\x04").replace(/sqrt/g, "\x04").replace(/raiz/g, "\x04")
+    .replace(/\\cdot/g, "*").replace(/\\times/g, "*").replace(/\\approx/g, "=").replace(/\\pm/g, "+/-")
+    .replace(/\\left/g, "").replace(/\\right/g, "").replace(/\{/g, "(").replace(/\}/g, ")").replace(/\\/g, "")
+    .replace(/oint/g, "\x03").replace(/∮/g, "\x03").replace(/∫/g, "\x01").replace(/∑/g, "\x02")
+    .replace(/√/g, "\x04").replace(/Δ/g, "\x05").replace(/θ/g, "\x06").replace(/μ/g, "\x07")
+    .replace(/Ω/g, "\x08").replace(/π/g, "\x0B").replace(/∞/g, "\x0C").replace(/∇/g, "\x0E")
+    .replace(/Φ/g, "\x0F").replace(/∂/g, "\x10");
+  txt = reemplazarPalabraSegura(txt, "integral", "\x01");
+  txt = reemplazarPalabraSegura(txt, "sumatoria", "\x02");
+  txt = reemplazarPalabraSegura(txt, "delta", "\x05");
+  txt = reemplazarPalabraSegura(txt, "Delta", "\x05");
+  txt = reemplazarPalabraSegura(txt, "theta", "\x06");
+  txt = reemplazarPalabraSegura(txt, "mu", "\x07");
+  txt = reemplazarPalabraSegura(txt, "ohm", "\x08");
+  txt = reemplazarPalabraSegura(txt, "infinito", "\x0C");
+  txt = reemplazarPalabraSegura(txt, "nabla", "\x0E");
+  let puro = "";
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    const code = c.charCodeAt(0);
+    if ((code >= 32 && code <= 126) || c === '\n' || esGlifo(c)) puro += c;
+  }
+  return puro;
+}
+
+function traducirTokensParaGemini(txt) {
+  let out = "";
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (c === '\x01') out += " integral ";
+    else if (c === '\x02') out += " sumatoria ";
+    else if (c === '\x03') out += " integral_cerrada ";
+    else if (c === '\x04') out += " sqrt ";
+    else if (c === '\x05') out += " delta ";
+    else if (c === '\x06') out += " theta ";
+    else if (c === '\x07') out += " mu ";
+    else if (c === '\x08') out += " ohmios ";
+    else if (c === '\x0B') out += " pi ";
+    else if (c === '\x0C') out += " infinito ";
+    else if (c === '\x0E') out += " nabla ";
+    else if (c === '\x0F') out += " flujo_phi ";
+    else if (c === '\x10') out += " derivada_parcial ";
+    else if (c === '\x11') out += "^2";
+    else if (c === '\x12') out += "/";
+    else out += c;
+  }
+  return out.replace(/(\d)([a-zA-Z(])/g, "$1*$2").replace(/([a-zA-Z])\(/g, "$1*(").replace(/\)([a-zA-Z0-9(])/g, ")*$1");
+}
+
+// ==========================================
+// PARSER MATEMÁTICO OFFLINE (MODO DISFRAZ)
+// ==========================================
+let parserPos = 0, parserStr = "", parserError = false;
+function calcFact(n) { if (n < 0) return 0; let f = 1; for (let i = 1; i <= n; i++) f *= i; return f; }
+
+function parseFactor() {
+  if (parserError || parserPos >= parserStr.length) return 0;
+  const c = parserStr[parserPos];
+  let val = 0;
+  if (c === '(') {
+    parserPos++; val = parseExpression();
+    if (parserPos < parserStr.length && parserStr[parserPos] === ')') parserPos++; else parserError = true;
+  }
+  else if (parserStr.startsWith("sin(", parserPos)) { parserPos += 4; val = Math.sin(parseExpression() * Math.PI / 180); if (parserStr[parserPos] === ')') parserPos++; }
+  else if (parserStr.startsWith("cos(", parserPos)) { parserPos += 4; val = Math.cos(parseExpression() * Math.PI / 180); if (parserStr[parserPos] === ')') parserPos++; }
+  else if (parserStr.startsWith("tan(", parserPos)) { parserPos += 4; val = Math.tan(parseExpression() * Math.PI / 180); if (parserStr[parserPos] === ')') parserPos++; }
+  else if (parserStr.startsWith("RAIZ(", parserPos) || parserStr.startsWith("\x04(", parserPos)) {
+    parserPos += parserStr.startsWith("RAIZ(", parserPos) ? 5 : 2;
+    val = parseExpression();
+    if (parserStr[parserPos] === ')') parserPos++;
+    if (val < 0) parserError = true; else val = Math.sqrt(val);
+  }
+  else if (parserStr.startsWith("ln(", parserPos))  { parserPos += 3; val = parseExpression(); if (parserStr[parserPos] === ')') parserPos++; if (val <= 0) parserError = true; else val = Math.log(val); }
+  else if (parserStr.startsWith("log(", parserPos)) { parserPos += 4; val = parseExpression(); if (parserStr[parserPos] === ')') parserPos++; if (val <= 0) parserError = true; else val = Math.log10(val); }
+  else if (parserStr.startsWith("Pol(", parserPos)) {
+    parserPos += 4; const x = parseExpression();
+    if (parserStr[parserPos] === ',') { parserPos++; const y = parseExpression(); if (parserStr[parserPos] === ')') parserPos++; val = Math.hypot(x, y); }
+    else parserError = true;
+  }
+  else if (parserStr.startsWith("Rec(", parserPos)) {
+    parserPos += 4; const r = parseExpression();
+    if (parserStr[parserPos] === ',') { parserPos++; const th = parseExpression(); if (parserStr[parserPos] === ')') parserPos++; val = r * Math.cos(th * Math.PI / 180); }
+    else parserError = true;
+  }
+  else if (parserStr.startsWith("ANS", parserPos)) { parserPos += 3; val = ansFalso; }
+  else if (c === '-' || c === '+') { parserPos++; val = parseFactor(); if (c === '-') val = -val; }
+  else if (c === 'e') { parserPos++; val = Math.E; }
+  else if (c === 'π' || c === '\x0B' || parserStr.startsWith("pi", parserPos)) { parserPos += (c === 'π' || c === '\x0B') ? 1 : 2; val = Math.PI; }
+  else {
+    const start = parserPos;
+    while (parserPos < parserStr.length && (/[0-9.E]/.test(parserStr[parserPos]) || ((parserStr[parserPos] === '-' || parserStr[parserPos] === '+') && parserStr[parserPos - 1] === 'E'))) parserPos++;
+    if (start === parserPos) { parserError = true; return 0; }
+    val = parseFloat(parserStr.substring(start, parserPos));
+  }
+  while (parserPos < parserStr.length && parserStr[parserPos] === '!') {
+    if (val < 0 || val !== Math.floor(val) || val > 170) parserError = true;
+    else val = calcFact(val);
+    parserPos++;
+  }
+  return val;
+}
+
+function parseTerm() {
+  let val = parseFactor();
+  while (parserPos < parserStr.length) {
+    const op = parserStr[parserPos];
+    if (op === '*' || op === 'x' || op === '/') {
+      parserPos++; const next = parseFactor();
+      if (op === '*' || op === 'x') val *= next; else { if (next === 0) parserError = true; else val /= next; }
+    } else if (op === 'P') {
+      parserPos++; const r = parseFactor();
+      if (val < 0 || r < 0 || r > val || val !== Math.floor(val) || r !== Math.floor(r)) parserError = true;
+      else val = calcFact(val) / calcFact(val - r);
+    } else if (op === 'C') {
+      parserPos++; const r = parseFactor();
+      if (val < 0 || r < 0 || r > val || val !== Math.floor(val) || r !== Math.floor(r)) parserError = true;
+      else val = calcFact(val) / (calcFact(r) * calcFact(val - r));
+    } else if (op === '^') {
+      parserPos++; val = Math.pow(val, parseFactor());
+    } else break;
+  }
+  return val;
+}
+
+function parseExpression() {
+  let val = parseTerm();
+  while (parserPos < parserStr.length) {
+    const op = parserStr[parserPos];
+    if (op === '+' || op === '-') { parserPos++; const next = parseTerm(); val = (op === '+') ? val + next : val - next; }
+    else break;
+  }
+  return val;
+}
+
+function evaluarOperacionFalsa() {
+  if (operacionFalsa === "") { resultadoFalso = "0."; return; }
+  let e2 = operacionFalsa.replace(/⌟/g, "/").replace(/x10\^/g, "E").replace(/\(-\)/g, "-").replace(/x\^2/g, "^2").replace(/x\^3/g, "^3");
+  let out = "";
+  for (let i = 0; i < e2.length; i++) {
+    const c = e2[i]; out += c;
+    if (i < e2.length - 1) {
+      const n = e2[i + 1];
+      if ((/[0-9)!π\x0Be]/.test(c)) && /[(sctlRPAπ\x0Be\x04]/.test(n)) out += "*";
+      else if ((/[)!π\x0Be]/.test(c)) && /[0-9PC]/.test(n)) out += "*";
+    }
+  }
+  parserStr = out; parserPos = 0; parserError = false;
+  const res = parseExpression();
+  if (parserError || parserPos < parserStr.length) resultadoFalso = "Syntax ERROR";
+  else if (isNaN(res) || !isFinite(res)) resultadoFalso = "Math ERROR";
+  else {
+    ansFalso = res;
+    if (Math.abs(res) > 999999999 || (Math.abs(res) > 0 && Math.abs(res) < 0.0000001)) {
+      resultadoFalso = res.toExponential(3).replace("e+", "E").replace("e", "E");
+    } else if (Math.abs(res - Math.trunc(res)) < 0.00001) {
+      resultadoFalso = Math.trunc(res) + ".";
+    } else {
+      resultadoFalso = parseFloat(res.toFixed(8)).toString();
+    }
+    if (historialFalso.length === 0 || historialFalso[historialFalso.length - 1] !== operacionFalsa) {
+      if (historialFalso.length >= 5) historialFalso.shift();
+      historialFalso.push(operacionFalsa);
+    }
+    indiceReplay = historialFalso.length;
+  }
+}
+
+// ==========================================
+// DATOS DE SUBMENÚS (CONVERSOR, PLANTILLAS, VIRTUAL)
+// ==========================================
+const virtLetras = [
+  [">", "A", "B", "C", "D", "E", "F", "G", "H", "I"],
+  [">", "J", "K", "L", "M", "N", "O", "P", "Q", "R"],
+  [">", "S", "T", "U", "V", "W", "X", "Y", "Z", " "]
+];
+const virtCientifica = [
+  [">", "int", "sum", "oint", "d/dx", "par", "sqrt", "^", "(", ")"],
+  [">", "del", "th", "mu", "ohm", "pi", "inf", "nab", "phi", "="],
+  [">", "sin", "cos", "tan", "ln", "log", "+", "-", "*", "/"]
+];
+const virtCalcPlantilla = [
+  [">", "x", "y", "t", "sqrt", "^", "^2", "(", ")", "pi"],
+  [">", "sin", "cos", "tan", "ln", "log", "e", "inf", "+", "-"],
+  [">", "*", "/", "0", "1", "2", "3", "del", "=", "."]
+];
+const plantillasRapidas = ["\x06=I*A", "T=\x06x\x0F", "Fm=q(v X B)", "I=q/T(per)", "T=2\x0B*r/v", "|a|=\x02Torca/I"];
+
+const termoItems = [
+  { label: "atm -> mmHg (*760)", factor: "*760" }, { label: "mmHg -> atm (/760)", factor: "/760" },
+  { label: "atm -> Pa (*101325)", factor: "*101325" }, { label: "Pa -> atm (/101325)", factor: "/101325" },
+  { label: "bar -> Pa (*1e5)", factor: "*100000" }, { label: "Pa -> bar (/1e5)", factor: "/100000" },
+  { label: "bar -> atm (/1.01325)", factor: "/1.01325" }, { label: "psi -> kPa (*6.8947)", factor: "*6.894757" },
+  { label: "kPa -> psi (/6.8947)", factor: "/6.894757" }, { label: "torr -> Pa (*133.322)", factor: "*133.322" },
+  { label: "C -> K (+273.15)", factor: "+273.15" }, { label: "K -> C (-273.15)", factor: "-273.15" },
+  { label: "F -> C ((-32)/1.8)", factor: "-32)/1.8" }, { label: "C -> F (*1.8+32)", factor: "*1.8+32" },
+  { label: "cal -> J (*4.184)", factor: "*4.184" }, { label: "J -> cal (/4.184)", factor: "/4.184" },
+  { label: "kcal -> kJ (*4.184)", factor: "*4.184" }, { label: "BTU -> J (*1055.06)", factor: "*1055.06" },
+  { label: "BTU -> cal (*252.16)", factor: "*252.164" }, { label: "kWh -> J (*3.6e6)", factor: "*3.6e6" },
+  { label: "eV -> J (*1.602e-19)", factor: "*1.6021766e-19" }, { label: "J -> eV (/1.602e-19)", factor: "/1.6021766e-19" },
+  { label: "HP -> Watts (*745.7)", factor: "*745.699" }, { label: "R gas (J/mol*K: 8.314)", factor: "*8.31446" },
+  { label: "R gas (atm*L/mol*K: 0.08206)", factor: "*0.082057" }, { label: "R gas (cal/mol*K: 1.987)", factor: "*1.9872" }
+];
+const medidasItems = [
+  { label: "cm -> m (/100)", factor: "/100" }, { label: "m -> cm (*100)", factor: "*100" },
+  { label: "mm -> m (/1000)", factor: "/1000" }, { label: "um -> m (*1e-6)", factor: "*1e-6" },
+  { label: "nm -> m (*1e-9)", factor: "*1e-9" }, { label: "Angstrom -> m (*1e-10)", factor: "*1e-10" },
+  { label: "in -> cm (*2.54)", factor: "*2.54" }, { label: "cm -> in (/2.54)", factor: "/2.54" },
+  { label: "ft -> m (*0.3048)", factor: "*0.3048" }, { label: "m -> ft (/0.3048)", factor: "/0.3048" },
+  { label: "yd -> m (*0.9144)", factor: "*0.9144" }, { label: "milla -> km (*1.6093)", factor: "*1.60934" },
+  { label: "g -> kg (/1000)", factor: "/1000" }, { label: "mg -> g (/1000)", factor: "/1000" },
+  { label: "ug -> mg (/1000)", factor: "/1000" }, { label: "lb -> kg (*0.45359)", factor: "*0.453592" },
+  { label: "kg -> lb (*2.2046)", factor: "*2.20462" }, { label: "oz -> g (*28.3495)", factor: "*28.3495" },
+  { label: "ton -> kg (*1000)", factor: "*1000" }, { label: "uma -> kg (*1.6605e-27)", factor: "*1.660539e-27" },
+  { label: "mL -> L (/1000)", factor: "/1000" }, { label: "L -> m^3 (/1000)", factor: "/1000" },
+  { label: "m^3 -> L (*1000)", factor: "*1000" }, { label: "gal (US) -> L (*3.7854)", factor: "*3.78541" },
+  { label: "L -> gal (/3.7854)", factor: "/3.78541" }, { label: "fl oz -> mL (*29.5735)", factor: "*29.5735" },
+  { label: "Num Avogadro (6.022e23)", factor: "*6.02214076e23" }, { label: "Const Faraday (96485 C/mol)", factor: "*96485.33" }
+];
+const elecItems = [
+  { label: "mC -> C (*1e-3)", factor: "*1e-3" }, { label: "uC -> C (*1e-6)", factor: "*1e-6" },
+  { label: "nC -> C (*1e-9)", factor: "*1e-9" }, { label: "pC -> C (*1e-12)", factor: "*1e-12" },
+  { label: "Carga e- (1.602e-19 C)", factor: "*1.6021766e-19" }, { label: "mV -> V (/1000)", factor: "/1000" },
+  { label: "kV -> V (*1000)", factor: "*1000" }, { label: "k-ohm -> ohm (*1000)", factor: "*1000" },
+  { label: "M-ohm -> ohm (*1e6)", factor: "*1e6" }, { label: "u-ohm -> ohm (*1e-6)", factor: "*1e-6" },
+  { label: "mF -> F (*1e-3)", factor: "*1e-3" }, { label: "uF -> F (*1e-6)", factor: "*1e-6" },
+  { label: "nF -> F (*1e-9)", factor: "*1e-9" }, { label: "pF -> F (*1e-12)", factor: "*1e-12" },
+  { label: "mH -> H (*1e-3)", factor: "*1e-3" }, { label: "uH -> H (*1e-6)", factor: "*1e-6" },
+  { label: "Gauss -> Tesla (/10000)", factor: "/10000" }, { label: "Tesla -> Gauss (*10000)", factor: "*10000" },
+  { label: "kHz -> Hz (*1000)", factor: "*1000" }, { label: "MHz -> Hz (*1e6)", factor: "*1e6" },
+  { label: "GHz -> Hz (*1e9)", factor: "*1e9" }, { label: "k Coulomb (9x10^9)", factor: "*9e9" },
+  { label: "Permitividad e0 (8.854e-12)", factor: "*8.854187e-12" }, { label: "Permeabilidad u0 (4pi*1e-7)", factor: "*1.256637e-6" },
+  { label: "Velocidad luz c (2.9979e8)", factor: "*2.99792458e8" }, { label: "Const Planck h (6.626e-34)", factor: "*6.62607e-34" }
+];
+
+// ==========================================
+// GEMINI AI API CALL (FETCH REAL)
+// ==========================================
+async function ejecutarConsultaGemini(tipoPrompt, fotoIdx, dudaExtra = "") {
+  subPantalla = "CARGANDO_IA";
+  spr.fillSprite(COLOR_FONDO);
+  spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+  spr.setTextSize(2);
+  spr.setCursor(30, 30);
+  spr.print("Calculando...");
+
+  const esSeguimiento = dudaExtra.length > 0;
+  const esLlamadaFotos = (fotoIdx >= 0 && slotFotoEnRAM === fotoIdx && bufferFotoUnica.length > 0);
+  let modeloActual = modelosAI[indiceModeloAI];
+  let resultadoFinal = "";
+
+  const baseReglas = "Responde en ESPANOL sin formato markdown (ni asteriscos) y CERO sintaxis LaTeX. Escribe formulas en texto plano como raiz(...) o x^2. ";
+  const reglasProfe = textosPromptProfe[indicePromptProfe];
+  let systemPrompt = "";
+
+  if (esLlamadaFotos) {
+    if (tipoPrompt === 1) systemPrompt = baseReglas + reglasProfe + "NO transcribas ni repitas el enunciado de la imagen. Ve directo a la solucion paso a paso con maximo 1 linea de explicacion por paso.";
+    else if (tipoPrompt === 2) systemPrompt = baseReglas + reglasProfe + "NO transcribas el enunciado ni el texto de la imagen. Resuelve ULTRA COMPACTO: escribe 'Paso X: [Titulo]', un salto de linea, y la ecuacion sola abajo. NUNCA mezcles texto y formulas en la misma linea. Separa cada paso con DOS (2) saltos de linea.";
+    else if (tipoPrompt === 3) systemPrompt = baseReglas + "Explica y transcribe libremente y con maximo detalle la imagen.";
+    else if (tipoPrompt === 4) systemPrompt = baseReglas + "Transcribe el texto de la imagen EXACTAMENTE. CERO explicaciones.";
+  } else {
+    if (tipoPrompt === 4) systemPrompt = baseReglas + "Escribe EXCLUSIVAMENTE el resultado final numerico con sus unidades.";
+    else if (tipoPrompt === 1) systemPrompt = baseReglas + reglasProfe + "Resuelve paso a paso con texto MUY BREVE. CERO parrafos enormes. Solo explicaciones cortantes de 1 linea.";
+    else if (tipoPrompt === 2) systemPrompt = baseReglas + reglasProfe + "Resuelve ULTRA COMPACTO. Formato visual estricto: escribe 'Paso X: [Titulo]', DA EXACTAMENTE UN ENTER (salto de linea), y escribe la ecuacion sola abajo. NUNCA mezcles texto y formulas en la misma linea. Separa cada paso con DOS (2) saltos de linea para que se lea espaciado y limpio.";
+    else systemPrompt = baseReglas + "Responde directo.";
+  }
+
+  let textoUsuario = "";
+  if (esSeguimiento) {
+    let ctxRecortado = contextoSeguimientoIA.slice(-1400);
+    textoUsuario = `Contexto previo de la resolucion: [${ctxRecortado}]. Nueva duda puntual del estudiante sobre esto: ${traducirTokensParaGemini(dudaExtra)}. Responde directo y claro.`;
+  } else if (esLlamadaFotos) {
+    textoUsuario = (tipoPrompt === 4) ? "Transcribe el texto de la imagen." : "Resuelve el problema mostrado en la imagen adjunta sin copiar el enunciado.";
+  } else {
+    let msgTrad = traducirTokensParaGemini(mensaje);
+    let abiertos = 0;
+    for (let c of msgTrad) { if (c === '(') abiertos++; else if (c === ')') abiertos--; }
+    while (abiertos > 0) { msgTrad += ")"; abiertos--; }
+    textoUsuario = msgTrad.length > 0 ? msgTrad : "Calcula y resuelve.";
+  }
+
+  const parts = [];
+  if (esLlamadaFotos) {
+    parts.push({ inline_data: { mime_type: "image/jpeg", data: bufferFotoUnica.replace(/\s/g, "") } });
+  }
+  parts.push({ text: textoUsuario });
+
+  for (let intento = 0; intento < 2; intento++) {
+    const apiKeyActual = usarApiSecundaria ? apiKey2 : apiKey1;
+    const nivelThink = (modeloActual === "gemini-3.5-flash-lite") ? "MINIMAL" : "LOW";
+    const body = {
+      system_instruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ parts }],
+      generationConfig: { thinkingConfig: { thinkingLevel: nivelThink }, maxOutputTokens: 4096 }
+    };
+
+    try {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modeloActual}:generateContent?key=${apiKeyActual}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if ((resp.status === 429 || resp.status === 503) && intento === 0) {
+        if (resp.status === 429) usarApiSecundaria = !usarApiSecundaria;
+        if (resp.status === 503) modeloActual = "gemini-3.5-flash-lite";
+        spr.fillRect(0, 30, 284, 20, COLOR_FONDO);
+        spr.setTextSize(1); spr.setCursor(35, 35);
+        spr.print(`Saturado (${resp.status}). Reintentando...`);
+        continue;
+      }
+      const data = await resp.json();
+      if (resp.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+        resultadoFinal = data.candidates[0].content.parts[0].text;
+      } else {
+        resultadoFinal = `${resp.status}: ${data.error?.message || "Formato invalido"}`;
+      }
+      break;
+    } catch (err) {
+      resultadoFinal = "Red Err: Sin conexion";
+      break;
+    }
+  }
+
+  cacheRespuestaIA = resultadoFinal;
+  if (cacheRespuestaIA && !/^[0-9]|^Error|^Red Err|^Sin conexion/.test(cacheRespuestaIA)) {
+    if (historialIA[0] !== cacheRespuestaIA) {
+      historialIA[2] = historialIA[1];
+      historialIA[1] = historialIA[0];
+      historialIA[0] = cacheRespuestaIA;
+    }
+    if (esSeguimiento) contextoSeguimientoIA += `\nDuda: ${dudaExtra}\nResp: ${cacheRespuestaIA}`;
+    else contextoSeguimientoIA = `Problema: ${esLlamadaFotos ? "[FOTO]" : mensaje}\nSolucion: ${cacheRespuestaIA}`;
+    contextoSeguimientoIA = contextoSeguimientoIA.slice(-1400);
+  }
+
+  if (tipoPrompt === 4 && fotoIdx !== -2) {
+    mensaje = cacheRespuestaIA;
+    cursorPregunta = mensaje.length;
+    fotoParaEdicion = fotoIdx;
+    estadoSistema = 2;
+    subModoTeclado = 2;
+    focoEnTextoVirtual = false;
+    subPantalla = "NORMAL";
+    renderActual();
+    return;
+  }
+
+  abrirVisorRespuestaIA(resultadoFinal, esLlamadaFotos);
+}
+
+// ==========================================
+// CONTROLADORES DE SUBPANTALLAS MODALES
+// ==========================================
+let modalState = {};
+
+function abrirTextoLargo(titulo, contenido, onClose) {
+  subPantalla = "TEXTO_LARGO";
+  modalState = { titulo, contenido, scrollY: 0, onClose };
+  renderActual();
+}
+
+function abrirVisorRespuestaIA(contenido, esFoto) {
+  subPantalla = "RESP_IA";
+  modalState = { contenido, esFoto, scrollY: 0 };
+  renderActual();
+}
+
+function abrirMenuPrompt(esFoto, postFotoEdicion, onSelect) {
+  subPantalla = "PROMPT";
+  modalState = { esFoto, postFotoEdicion, sel: 1, onSelect };
+  renderActual();
+}
+
+function abrirConversorUnidades() {
+  subPantalla = "UNIDADES";
+  modalState = { nivelMenu: 0, selCat: 0, selItem: 0, filtro: "", modoBuscar: false };
+  renderActual();
+}
+
+function abrirMenuPlantillas() {
+  subPantalla = "PLANTILLAS";
+  modalState = { sel: 0 };
+  renderActual();
+}
+
+function abrirPlantillaCalculo(tipoOp) {
+  subPantalla = "INT_SUM";
+  modalState = {
+    tipoOp, modoVisual: 2, fNum: "", fDen: "", lSup: "", lInf: "", difVar: "dx",
+    pisoSel: 1, subModo: 0, vX: 1, vY: 0, focoPiso: false, localShift: false
+  };
+  renderActual();
+}
+
+async function abrirMenuApuntes() {
+  if (bancoApuntes.length === 0) await cargarApuntesFirebase();
+  subPantalla = "APUNTES";
+  modalState = { query: "", selApunte: 0, modoT: 0, vX: 1, vY: 0, pagV: 0, hojaActiva: 1, scrollListY: 0, menuAccion: false, opcActiva: 1 };
+  renderActual();
+}
+
+function abrirMenuFotos() {
+  subPantalla = "FOTOS";
+  modalState = { selFoto: 0 };
+  renderActual();
+}
+
+async function abrirMenuBuzon() {
+  subPantalla = "BUZON";
+  modalState = { sel: 0 };
+  const rutaMiBuzon = ES_CALC_1 ? "/buzon/calc1" : "/buzon/calc2";
+  spr.fillSprite(COLOR_FONDO);
+  spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+  spr.setTextSize(1); spr.setCursor(60, 32);
+  spr.print("Revisando buzon nube...");
+  const dec = decodificarJsonString(await firebaseGET(rutaMiBuzon + "/texto"));
+  if (dec) mensajeBuzon = limpiarTexto(dec);
+  if (hayMensajeNuevo) {
+    await firebasePUT(rutaMiBuzon + "/nuevo", 0);
+    hayMensajeNuevo = false;
+  }
+  renderActual();
+}
+
+function abrirMenuConfig() {
+  subPantalla = "CONFIG";
+  modalState = { sel: 0 };
+  renderActual();
+}
+
+function abrirHistorialEXP() {
+  if (!historialIA[0]) {
+    abrirTextoLargo("HISTORIAL IA", "Memoria vacia. No hay consultas previas.", () => { subPantalla = "NORMAL"; renderActual(); });
+    return;
+  }
+  subPantalla = "HIST_EXP";
+  modalState = { idx: 0, scrollY: 0 };
+  renderActual();
+}
+
+function abrirDudaSeguimiento() {
+  subPantalla = "DUDA";
+  modalState = { duda: "", modoAlfa: true, mayus: false };
+  renderActual();
+}
+
+// ==========================================
+// JUEGOS (DINO RUNNER Y BREAKOUT A 60 FPS)
+// ==========================================
+let gameLoopId = null;
+
+function iniciarDino() {
+  subPantalla = "DINO";
+  let hiScore = parseInt(localStorage.getItem("hi_dino") || "0");
+  const sueloY = 63;
+  let dinoY = 47.0, velY = 0.0, enSuelo = true, agachado = false, animPie = 0;
+  let obsX = 290, obsTipo = 0, obsW = 8, obsH = 14, obsY = sueloY - obsH;
+  let velocidad = 4.5, puntos = 0, gameOver = false;
+
+  modalState = {
+    salto: false, agacha: false,
+    reiniciar() {
+      dinoY = 47.0; velY = 0; enSuelo = true; agachado = false;
+      obsX = 290; obsTipo = 0; obsW = 8; obsH = 14; obsY = sueloY - obsH;
+      velocidad = 4.5; puntos = 0; gameOver = false;
+    }
+  };
+
+  clearInterval(gameLoopId);
+  gameLoopId = setInterval(() => {
+    if (subPantalla !== "DINO") { clearInterval(gameLoopId); return; }
+    if (!gameOver) {
+      if (modalState.salto && enSuelo) { velY = -5.4; enSuelo = false; agachado = false; }
+      if (!enSuelo) {
+        dinoY += velY;
+        velY += (modalState.agacha ? 0.78 : 0.42);
+        if (dinoY >= 47.0) { dinoY = 47.0; velY = 0; enSuelo = true; }
+      } else {
+        agachado = modalState.agacha;
+      }
+      obsX -= Math.floor(velocidad);
+      if (obsX + obsW < 0) {
+        obsX = 284 + 15 + Math.floor(Math.random() * 55);
+        obsTipo = Math.floor(Math.random() * 3);
+        if (obsTipo === 0) { obsW = 7; obsH = 13; obsY = sueloY - obsH; }
+        else if (obsTipo === 1) { obsW = 13; obsH = 12; obsY = sueloY - obsH; }
+        else { obsW = 14; obsH = 8; obsY = 42; }
+        puntos++;
+        if (velocidad < 9.5) velocidad += 0.12;
+        if (puntos > hiScore) { hiScore = puntos; localStorage.setItem("hi_dino", hiScore); }
+      }
+      animPie = (animPie + 1) % 6;
+      const dX = 24, dW = agachado ? 15 : 11, dH = agachado ? 9 : 16, dY = agachado ? (sueloY - dH) : Math.floor(dinoY);
+      if (dX + dW - 2 > obsX + 1 && dX + 2 < obsX + obsW - 1 && dY + dH - 1 > obsY + 1 && dY + 1 < obsY + obsH - 1) {
+        gameOver = true;
+      }
+    } else if (modalState.salto) {
+      modalState.reiniciar();
+    }
+
+    spr.fillSprite(COLOR_FONDO);
+    spr.drawFastHLine(0, sueloY, 284, COLOR_TEXTO);
+    for (let gx = (obsX % 16 + 16) % 16; gx < 284; gx += 16) {
+      spr.drawPixel(gx, sueloY + 2, COLOR_CURSOR);
+      spr.drawPixel(gx + 6, sueloY + 4, COLOR_TEXTO);
+    }
+    spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+    spr.setTextSize(1);
+    spr.setCursor(4, 3); spr.print("DINO  HI:" + hiScore);
+    spr.setCursor(220, 3); spr.print("PTS:" + puntos);
+
+    const dX = 24;
+    if (agachado && enSuelo) {
+      const dY = sueloY - 9;
+      spr.fillRect(dX, dY + 2, 15, 5, COLOR_TEXTO);
+      spr.fillRect(dX + 11, dY, 4, 4, COLOR_TEXTO);
+      spr.drawPixel(dX + 13, dY + 1, COLOR_FONDO);
+      if (animPie < 3) spr.drawFastVLine(dX + 4, dY + 7, 2, COLOR_TEXTO);
+      else spr.drawFastVLine(dX + 9, dY + 7, 2, COLOR_TEXTO);
+    } else {
+      const dY = Math.floor(dinoY);
+      spr.fillRect(dX + 4, dY, 7, 6, COLOR_TEXTO);
+      spr.drawPixel(dX + 8, dY + 1, COLOR_FONDO);
+      spr.fillRect(dX + 2, dY + 5, 7, 7, COLOR_TEXTO);
+      spr.fillRect(dX, dY + 7, 2, 4, COLOR_TEXTO);
+      spr.drawFastHLine(dX + 9, dY + 7, 2, COLOR_TEXTO);
+      if (!enSuelo || animPie < 3) spr.drawFastVLine(dX + 3, dY + 12, 4, COLOR_TEXTO);
+      if (!enSuelo || animPie >= 3) spr.drawFastVLine(dX + 7, dY + 12, 4, COLOR_TEXTO);
+    }
+
+    if (obsTipo === 0 || obsTipo === 1) {
+      spr.fillRect(obsX + 2, obsY, 3, obsH, COLOR_TEXTO);
+      spr.drawFastHLine(obsX, obsY + 4, 7, COLOR_TEXTO);
+      spr.drawFastVLine(obsX, obsY + 2, 3, COLOR_TEXTO);
+      spr.drawFastVLine(obsX + 6, obsY + 2, 3, COLOR_TEXTO);
+      if (obsTipo === 1) {
+        spr.fillRect(obsX + 8, obsY + 2, 3, obsH - 2, COLOR_TEXTO);
+        spr.drawFastHLine(obsX + 6, obsY + 6, 7, COLOR_TEXTO);
+      }
+    } else {
+      spr.fillRect(obsX + 2, obsY + 3, 10, 3, COLOR_TEXTO);
+      spr.fillRect(obsX, obsY + 2, 3, 2, COLOR_TEXTO);
+      if (animPie < 3) spr.fillTriangle(obsX + 5, obsY + 3, obsX + 9, obsY + 3, obsX + 7, obsY - 2, COLOR_TEXTO);
+      else spr.fillTriangle(obsX + 5, obsY + 5, obsX + 9, obsY + 5, obsX + 7, obsY + 9, COLOR_TEXTO);
+    }
+
+    if (gameOver) {
+      spr.fillRect(68, 22, 148, 28, COLOR_CURSOR);
+      spr.drawRect(68, 22, 148, 28, COLOR_TEXTO);
+      spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+      spr.setCursor(112, 26); spr.print("GAME OVER");
+      spr.setCursor(76, 38); spr.print("[=] Reintentar [AC] Salir");
+    }
+  }, 16);
+}
+
+function iniciarBreakout() {
+  subPantalla = "BREAKOUT";
+  let hiScore = parseInt(localStorage.getItem("hi_brk") || "0");
+  const paletaX = 12, paletaW = 4, paletaH = 18;
+  let paletaY = 32;
+  const colsBloques = 4, filasBloques = 6, bloqueW = 14, bloqueH = 9, bloqueGapX = 2, bloqueGapY = 1;
+  const inicioBloquesX = 212, inicioBloquesY = 14;
+  let bloques = [], bloquesRestantes = 0;
+  let bolaX = 30, bolaY = 40, velX = 3.8, velY = 2.6, vidas = 3, puntos = 0, gameOver = false;
+
+  const llenarBloques = () => {
+    bloques = Array.from({ length: filasBloques }, () => Array(colsBloques).fill(true));
+    bloquesRestantes = filasBloques * colsBloques;
+  };
+  const sacarBola = () => {
+    bolaX = paletaX + paletaW + 4;
+    bolaY = paletaY + paletaH / 2;
+    velX = 3.8;
+    velY = Math.random() < 0.5 ? 2.5 : -2.5;
+  };
+  const reiniciar = () => { paletaY = 32; vidas = 3; puntos = 0; gameOver = false; llenarBloques(); sacarBola(); };
+  reiniciar();
+
+  modalState = { arriba: false, abajo: false, reinicio: false, reiniciar };
+
+  clearInterval(gameLoopId);
+  gameLoopId = setInterval(() => {
+    if (subPantalla !== "BREAKOUT") { clearInterval(gameLoopId); return; }
+    if (!gameOver) {
+      if (modalState.arriba) paletaY = Math.max(13, paletaY - 4);
+      if (modalState.abajo) paletaY = Math.min(74 - paletaH, paletaY + 4);
+      bolaX += velX; bolaY += velY;
+      if (bolaY <= 13) { bolaY = 13; velY = -velY; }
+      else if (bolaY >= 72) { bolaY = 72; velY = -velY; }
+      if (bolaX >= 280) { bolaX = 280; velX = -velX; }
+
+      if (velX < 0 && bolaX <= paletaX + paletaW && bolaX >= paletaX - 2 && bolaY + 3 >= paletaY && bolaY <= paletaY + paletaH) {
+        bolaX = paletaX + paletaW;
+        velX = Math.abs(velX);
+        const impacto = ((bolaY + 1.5) - (paletaY + paletaH / 2)) / (paletaH / 2);
+        velY = impacto * 3.6;
+        if (Math.abs(velY) < 0.9) velY = velY >= 0 ? 0.9 : -0.9;
+      }
+
+      outer: for (let f = 0; f < filasBloques; f++) {
+        for (let c = 0; c < colsBloques; c++) {
+          if (!bloques[f][c]) continue;
+          const bx = inicioBloquesX + c * (bloqueW + bloqueGapX);
+          const by = inicioBloquesY + f * (bloqueH + bloqueGapY);
+          if (bolaX + 3 >= bx && bolaX <= bx + bloqueW && bolaY + 3 >= by && bolaY <= by + bloqueH) {
+            bloques[f][c] = false;
+            bloquesRestantes--;
+            velX = -velX;
+            puntos += 10;
+            if (puntos > hiScore) { hiScore = puntos; localStorage.setItem("hi_brk", hiScore); }
+            if (bloquesRestantes === 0) {
+              llenarBloques();
+              if (Math.abs(velX) < 5.5) velX *= 1.12;
+              sacarBola();
+            }
+            break outer;
+          }
+        }
+      }
+
+      if (bolaX < 2) {
+        vidas--;
+        if (vidas <= 0) gameOver = true; else sacarBola();
+      }
+    } else if (modalState.reinicio) {
+      reiniciar();
+    }
+
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 12, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1);
+    spr.setCursor(4, 2); spr.print("BRK  V:" + vidas);
+    spr.setCursor(85, 2); spr.print("HI:" + hiScore);
+    spr.setCursor(215, 2); spr.print("PTS:" + puntos);
+
+    spr.drawRect(0, 12, 284, 64, COLOR_TEXTO);
+    spr.fillRect(paletaX, paletaY, paletaW, paletaH, COLOR_TEXTO);
+
+    for (let f = 0; f < filasBloques; f++) {
+      for (let c = 0; c < colsBloques; c++) {
+        if (!bloques[f][c]) continue;
+        const bx = inicioBloquesX + c * (bloqueW + bloqueGapX);
+        const by = inicioBloquesY + f * (bloqueH + bloqueGapY);
+        if ((f + c) % 2 === 0) spr.fillRect(bx, by, bloqueW, bloqueH, COLOR_TEXTO);
+        else { spr.fillRect(bx, by, bloqueW, bloqueH, COLOR_CURSOR); spr.drawRect(bx, by, bloqueW, bloqueH, COLOR_TEXTO); }
+      }
+    }
+    spr.fillRect(Math.floor(bolaX), Math.floor(bolaY), 4, 4, COLOR_TEXTO);
+
+    if (gameOver) {
+      spr.fillRect(58, 25, 168, 28, COLOR_CURSOR);
+      spr.drawRect(58, 25, 168, 28, COLOR_TEXTO);
+      spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+      spr.setCursor(112, 29); spr.print("GAME OVER");
+      spr.setCursor(66, 41); spr.print("[=/ANS] Reiniciar [AC] Salir");
+    }
+  }, 16);
+}
+
+// ==========================================
+// RENDERIZADO PRINCIPAL DEL LCD
+// ==========================================
+function setBrillo(val) {
+  nivelBrillo = Math.max(0, Math.min(255, val));
+  const factor = nivelBrillo <= 0 ? 0.12 : 0.35 + (nivelBrillo / 255) * 0.75;
+  document.getElementById("lcdWrap").style.filter = `brightness(${factor})`;
+}
+setBrillo(nivelBrillo);
+
+function dibujarPantallaFalsa() {
+  spr.fillSprite(COLOR_FONDO);
+  spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+  spr.setTextSize(1);
+  spr.setCursor(5, 2); spr.print("D");
+  if (shiftActivo) { spr.setCursor(18, 2); spr.print("S"); }
+
+  if (operacionFalsa === "") {
+    if (cursorVisible) spr.fillRect(5, 28, 10, 2, COLOR_TEXTO);
+    spr.setTextSize(2);
+    spr.setCursor(240, 50); spr.print("0.");
+  } else {
+    spr.setTextSize(2);
+    let cX = 5, cY = 16;
+    for (let i = 0; i <= operacionFalsa.length; i++) {
+      if (i === cursorFalso && cursorVisible) spr.fillRect(cX, cY + 12, 10, 2, COLOR_TEXTO);
+      if (i < operacionFalsa.length) {
+        const c = operacionFalsa[i];
+        if (c === '\x04') { spr.drawLine(cX, cY+8, cX+2, cY+8, COLOR_TEXTO); spr.drawLine(cX+2, cY+8, cX+4, cY+14, COLOR_TEXTO); spr.drawLine(cX+4, cY+14, cX+8, cY-2, COLOR_TEXTO); spr.drawLine(cX+8, cY-2, cX+12, cY-2, COLOR_TEXTO); cX += 12; }
+        else if (c === '\x0B') { spr.drawLine(cX, cY+2, cX+10, cY+2, COLOR_TEXTO); spr.drawLine(cX+2, cY+2, cX+2, cY+12, COLOR_TEXTO); spr.drawLine(cX+8, cY+2, cX+8, cY+12, COLOR_TEXTO); cX += 12; }
+        else { spr.setCursor(cX, cY); spr.print(c); cX += 12; }
+      }
+      if (cX > 270) break;
+    }
+    spr.setTextSize(2);
+    let xPos = Math.max(5, 270 - (resultadoFalso.length * 12));
+    spr.setCursor(xPos, 50); spr.print(resultadoFalso);
+  }
+}
+
+function dibujarMenuPrincipal() {
+  spr.fillSprite(COLOR_FONDO);
+  spr.fillRect(0, 0, 284, 16, COLOR_CURSOR);
+  spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+  spr.setTextSize(1);
+  spr.setCursor(5, 4); spr.print("MENU " + (paginaMenu + 1) + "/2 [UP/DW]");
+
+  if (hayMensajeNuevo) {
+    spr.fillRect(145, 2, 46, 12, COLOR_TEXTO);
+    spr.setTextColor(COLOR_FONDO, COLOR_TEXTO);
+    spr.setCursor(148, 4); spr.print("MSJ!");
+  }
+  spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+  spr.setCursor(220, 4); spr.print(ES_CALC_1 ? "C1" : "C2");
+  spr.setCursor(270, 4);
+  if (wifiConectado) { spr.setTextColor(COLOR_GEMINI, COLOR_CURSOR); spr.print("W"); }
+  else { spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR); spr.print("x"); }
+
+  const iconPag1 = [">_", " ?", "++", "**", "<>", "CF"];
+  const nomPag1  = ["IA", "BANK", "HIST", "APUN", "MSJ", "CONF"];
+  const iconPag2 = ["[]", "EX", "DN", "BK", "--", "--"];
+  const nomPag2  = ["FOTO", "EXAM", "DINO", "BRK", "---", "---"];
+
+  const anchoCasilla = 43, gap = 3, startX = 5, posY = 24;
+  for (let i = 0; i < 6; i++) {
+    const posX = startX + i * (anchoCasilla + gap);
+    if (i === menuCursor) {
+      spr.fillRect(posX, posY, anchoCasilla, 44, COLOR_TEXTO);
+      spr.setTextColor(COLOR_FONDO, COLOR_TEXTO);
+      spr.drawRect(posX, posY, anchoCasilla, 44, COLOR_GEMINI);
+    } else {
+      spr.fillRect(posX, posY, anchoCasilla, 44, COLOR_CURSOR);
+      spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+      spr.drawRect(posX, posY, anchoCasilla, 44, COLOR_TEXTO);
+    }
+    const ic = paginaMenu === 0 ? iconPag1[i] : iconPag2[i];
+    const nm = paginaMenu === 0 ? nomPag1[i] : nomPag2[i];
+    spr.setTextSize(2); spr.setCursor(posX + 12, posY + 8); spr.print(ic);
+    spr.setTextSize(1); spr.setCursor(posX + (nm.length === 4 ? 8 : 13), posY + 30); spr.print(nm);
+  }
+}
+
+function dibujarMapaTecladoAZ() {
+  const origX = 220, origY = 15;
+  spr.fillRect(origX, origY, 64, 61, COLOR_FONDO);
+  spr.drawRect(origX, origY, 64, 61, COLOR_CURSOR);
+  const filas = [
+    { arr: ['A','B','C','D','E','F'], y: origY + 2, x0: origX + 2 },
+    { arr: ['G','H','I','J','K','L'], y: origY + 14, x0: origX + 2 },
+    { arr: ['M','N','O','P','Q','R'], y: origY + 26, x0: origX + 2 },
+    { arr: ['S','T','U'],             y: origY + 38, x0: origX + 17 },
+    { arr: ['V','W','X','Y','Z'],     y: origY + 50, x0: origX + 7 }
+  ];
+  spr.setTextSize(1);
+  filas.forEach(f => {
+    f.arr.forEach((ch, i) => {
+      let letra = letrasMinusculas ? ch.toLowerCase() : ch;
+      const x = f.x0 + i * 10;
+      const activa = teclaPresionadaActiva.toUpperCase() === ch;
+      if (activa) { spr.fillRect(x, f.y, 9, 10, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+      else { spr.setTextColor(COLOR_TEXTO, COLOR_FONDO); }
+      spr.setCursor(x + 2, f.y + 1); spr.print(letra);
+    });
+  });
+}
+
+function actualizarModoTactico() {
+  spr.fillSprite(COLOR_FONDO);
+  spr.fillRect(0, 0, 284, 15, COLOR_CURSOR);
+  spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+  spr.setTextSize(1);
+  spr.setCursor(5, 3);
+  spr.print("IA:" + nombresCortosAI[indiceModeloAI] + " ");
+  if (subModoTeclado === 0) spr.print("[MATH]");
+  else if (subModoTeclado === 1) spr.print("[A-Z]");
+  else if (subModoTeclado === 2) spr.print(focoEnTextoVirtual ? "[EDIT]" : "[V-SCI]");
+  else spr.print(focoEnTextoVirtual ? "[EDIT]" : "[V-ABC]");
+
+  if (hayMensajeNuevo) {
+    spr.fillRect(155, 2, 42, 11, COLOR_TEXTO);
+    spr.setTextColor(COLOR_FONDO, COLOR_TEXTO);
+    spr.setCursor(158, 3); spr.print("MSJ!");
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+  } else {
+    spr.setCursor(170, 3); spr.print("[MODE]");
+  }
+  spr.setCursor(270, 3);
+  spr.print(wifiConectado ? "W" : "x");
+
+  if (subModoTeclado >= 2) {
+    spr.drawFastHLine(0, 33, 284, focoEnTextoVirtual ? COLOR_TEXTO : COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+    const inicio = cursorPregunta > 42 ? cursorPregunta - 42 : 0;
+    const vistaPrev = mensaje.substring(inicio, cursorPregunta) + "_" + mensaje.substring(cursorPregunta);
+    let curX = 4, curY = 20;
+    for (let c of vistaPrev) {
+      if (c === '\x12') spr.drawFastHLine(curX, curY + 4, 6, COLOR_TEXTO);
+      else if (esGlifo(c)) dibujarGlifo(c, curX, curY, COLOR_TEXTO);
+      else { spr.setCursor(curX, curY); spr.print(c); }
+      curX += 6; if (curX > 275) break;
+    }
+    const anchoC = 26, altoC = 12, startX = 4, startY = 36;
+    const pagActual = subModoTeclado === 2 ? 1 : 0;
+    for (let f = 0; f < 3; f++) {
+      for (let c = 0; c < 10; c++) {
+        const x = startX + c * (anchoC + 2), y = startY + f * (altoC + 1);
+        const teclaStr = pagActual === 0 ? virtLetras[f][c] : virtCientifica[f][c];
+        const activa = (f === cursorVirtualY && c === cursorVirtualX && !focoEnTextoVirtual);
+        if (activa) { spr.fillRect(x, y, anchoC, altoC, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+        else { spr.fillRect(x, y, anchoC, altoC, COLOR_CURSOR); spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR); }
+        const colTrazo = activa ? COLOR_FONDO : COLOR_TEXTO;
+        const mapG = { int:'\x01', sum:'\x02', oint:'\x03', sqrt:'\x04', del:'\x05', th:'\x06', mu:'\x07', ohm:'\x08', pi:'\x0B', inf:'\x0C', nab:'\x0E', phi:'\x0F', par:'\x10' };
+        if (pagActual === 1 && mapG[teclaStr]) dibujarGlifo(mapG[teclaStr], x + 10, y + 2, colTrazo);
+        else { spr.setCursor(x + (anchoC / 2) - (teclaStr.length * 3), y + 2); spr.print(teclaStr); }
+      }
+    }
+  } else {
+    const anchoLimite = subModoTeclado === 1 ? 215 : 220;
+    let cursorAbsY = 18, tempX = 5;
+    for (let i = 0; i < cursorPregunta; i++) { tempX += 6; if (tempX > anchoLimite) { tempX = 5; cursorAbsY += 12; } }
+    if (seguirCursor) {
+      if (cursorAbsY + scrollEditY < 18) scrollEditY = 18 - cursorAbsY;
+      else if (cursorAbsY + scrollEditY > 58) scrollEditY = 58 - cursorAbsY;
+    }
+    let cX = 5, cY = 18 + scrollEditY, enPotencia = false;
+    spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+    for (let i = 0; i <= mensaje.length; i++) {
+      if (i === cursorPregunta) {
+        if (cY >= 15 && cY <= 64) { spr.setCursor(cX, cY + (enPotencia ? -3 : 0)); spr.print("_"); }
+        cX += 6; if (cX > anchoLimite) { cX = 5; cY += 12; }
+      }
+      if (i < mensaje.length) {
+        const c = mensaje[i];
+        if (c === '^') { enPotencia = true; continue; }
+        if (" +-*=\x12".includes(c)) enPotencia = false;
+        if (cY >= 15 && cY <= 64) {
+          const dibY = cY + (enPotencia ? -3 : 0);
+          if (c === '\x12') { spr.drawFastHLine(cX, cY + 4, 8, COLOR_TEXTO); spr.drawFastHLine(cX, cY + 5, 8, COLOR_TEXTO); cX += 2; }
+          else if (esGlifo(c)) dibujarGlifo(c, cX, dibY, COLOR_TEXTO);
+          else { spr.setCursor(cX, dibY); spr.print(c); }
+        }
+        cX += 6; if (cX > anchoLimite) { cX = 5; cY += 12; }
+      }
+    }
+    if (subModoTeclado === 1) dibujarMapaTecladoAZ();
+    else {
+      spr.fillRect(226, 15, 58, 61, COLOR_CURSOR);
+      spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+      spr.setCursor(230, 20); spr.print("ALP:Mod");
+      spr.setCursor(230, 34); spr.print("ANS:IA");
+      spr.setCursor(230, 48); spr.print("EXP:Snip");
+      spr.setCursor(230, 62); spr.print("= :Exec");
+    }
+  }
+}
+
+function mostrarPreguntasCargadas() {
+  spr.fillSprite(COLOR_FONDO);
+  spr.fillRect(0, 0, 284, 15, COLOR_CURSOR);
+  spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+  spr.setTextSize(1);
+  spr.setCursor(5, 3);
+  spr.print((modoBancoExamen ? "EXAMEN [" : "B.PREG [") + nombresCortosAI[indiceModeloAI] + "] [" + (bancoProblemas.length > 0 ? indicePregunta + 1 : 0) + "/" + bancoProblemas.length + "]");
+  spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+  let cX = 5, cY = 18;
+  const txtPre = bancoProblemas.length > 0 ? bancoProblemas[indicePregunta] : "Sin preguntas en Firebase";
+  for (let c of txtPre) {
+    if (cY >= 15 && cY <= 64) {
+      if (esGlifo(c)) dibujarGlifo(c, cX, cY, COLOR_TEXTO);
+      else { spr.setCursor(cX, cY); spr.print(c); }
+    }
+    cX += 6; if (cX > 220) { cX = 5; cY += 12; }
+  }
+  spr.fillRect(231, 15, 53, 61, COLOR_CURSOR);
+  spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+  spr.setCursor(234, 20); spr.print("ALP:Edit");
+  spr.setCursor(234, 34); spr.print("ANS:IA");
+  spr.setCursor(234, 48); spr.print("Pol:Mod");
+  spr.setCursor(234, 62); spr.print("MOD:Esc");
+}
+
+function renderTextoPaginado(titulo, contenido, scrollY, piePagina, topY = 15, maxY = 64, lineHeight = 12) {
+  spr.fillSprite(COLOR_FONDO);
+  spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+  spr.setTextSize(1);
+  let cX = 5, cY = topY + scrollY, modoExp = false, lineasTot = 1;
+  for (let i = 0; i < contenido.length; i++) {
+    const c = contenido[i];
+    if (c === '^') { modoExp = true; continue; }
+    if (c === ' ' || c === '\n') modoExp = false;
+    if (c !== ' ' && c !== '\n' && (i === 0 || " \n^".includes(contenido[i - 1]))) {
+      let wLen = 0;
+      for (let j = i; j < contenido.length && contenido[j] !== ' ' && contenido[j] !== '\n'; j++) if (contenido[j] !== '^') wLen++;
+      if (cX + wLen * 6 > 272) { cX = 5; cY += lineHeight; lineasTot++; }
+    }
+    if (c === '\n') { cX = 5; cY += lineHeight; lineasTot++; modoExp = false; continue; }
+    if (cY + 8 >= topY - 2 && cY <= maxY) {
+      const offY = cY + (modoExp ? -3 : 0);
+      if (esGlifo(c)) dibujarGlifo(c, cX, offY, COLOR_TEXTO);
+      else if (c !== ' ') { spr.setCursor(cX, offY); spr.print(c); }
+    }
+    cX += 6;
+  }
+  const limNeg = Math.min(0, -((lineasTot * lineHeight) - (maxY - topY - 10)));
+  if (limNeg < 0) {
+    const hArea = maxY - topY - 2;
+    const barH = Math.max(6, Math.floor((hArea * hArea) / (lineasTot * lineHeight)));
+    const barY = topY + Math.floor((-scrollY / -limNeg) * (hArea - barH));
+    spr.fillRect(276, topY, 2, hArea, COLOR_CURSOR);
+    spr.fillRect(276, Math.min(maxY - barH, Math.max(topY, barY)), 2, barH, COLOR_TEXTO);
+  }
+  if (titulo) {
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setCursor(5, 3); spr.print(titulo);
+  }
+  spr.fillRect(0, 64, 284, 12, COLOR_CURSOR);
+  spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+  spr.setCursor(5, 66); spr.print(piePagina);
+  return limNeg;
+}
+
+function renderActual() {
+  if (pantallaSuspendida) { spr.fillSprite("#050605"); return; }
+  if (subPantalla === "DINO" || subPantalla === "BREAKOUT" || subPantalla === "CARGANDO_IA") return;
+
+  if (subPantalla === "PROMPT") {
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(5, 3);
+    if (modalState.postFotoEdicion) spr.print("MODO POST-EXTRACCION FOTO");
+    else if (modalState.esFoto) { spr.print("MODO RESPUESTA FOTO NUBE"); spr.setCursor(185, 3); spr.print("[SLOT:" + (slotFotoEnRAM + 1) + "]"); }
+    else spr.print("MODO DE RESPUESTA IA");
+
+    const ops = modalState.postFotoEdicion
+      ? ["> 1. Detallado (Solo Texto)", "> 2. Con Imagen (Texto + Foto)", "> 3. Resolucion (Compacta)"]
+      : [modalState.esFoto ? "> 1. Detallado (Directo)" : "> 1. Detallado",
+         modalState.esFoto ? "> 2. Resolucion (Compacto)" : "> 2. Resolucion",
+         "> 3. Libre / Todo",
+         modalState.esFoto ? "> 4. Extraer Puro a Editor" : "> 4. Solo respuesta"];
+
+    ops.forEach((txt, idx) => {
+      const y = 15 + idx * 12;
+      if (modalState.sel === idx + 1) { spr.fillRect(15, y, 250, 11, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+      else spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+      spr.setCursor(20, y + 2); spr.print(txt);
+    });
+    spr.fillRect(0, 65, 284, 11, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setCursor(5, 67); spr.print("[UP/DW] Mover  [ANS] Enviar");
+    return;
+  }
+
+  if (subPantalla === "UNIDADES") {
+    const lista = modalState.selCat === 0 ? termoItems : modalState.selCat === 1 ? medidasItems : elecItems;
+    const fLow = modalState.filtro.toLowerCase();
+    const filtrados = lista.filter(it => !fLow || it.label.toLowerCase().includes(fLow));
+    modalState.filtrados = filtrados;
+    if (modalState.selItem >= filtrados.length) modalState.selItem = Math.max(0, filtrados.length - 1);
+
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(5, 3);
+    if (modalState.nivelMenu === 0) {
+      spr.print("CONVERSOR [PULSA 1, 2 O 3]");
+      ["1. TERMODINAMICA Y GASES", "2. MEDIDAS, PESOS Y VOL", "3. ELEC. Y MAGNETISMO"].forEach((cat, i) => {
+        const y = 18 + i * 14;
+        if (i === modalState.selCat) { spr.fillRect(4, y - 1, 276, 12, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+        else spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+        spr.setCursor(8, y + 1); spr.print(cat);
+      });
+    } else {
+      if (modalState.modoBuscar) spr.print("BUSCAR: " + modalState.filtro + "_");
+      else spr.print((modalState.selCat === 0 ? "TERMO [" : modalState.selCat === 1 ? "MEDIDAS [" : "ELEC [") + (filtrados.length ? modalState.selItem + 1 : 0) + "/" + filtrados.length + "]");
+      if (filtrados.length === 0) { spr.setTextColor(COLOR_TEXTO, COLOR_FONDO); spr.setCursor(15, 30); spr.print("Sin coincidencias"); }
+      else {
+        const ini = Math.floor(modalState.selItem / 4) * 4;
+        for (let k = 0; k < 4 && ini + k < filtrados.length; k++) {
+          const pos = ini + k, y = 17 + k * 11;
+          if (pos === modalState.selItem) { spr.fillRect(4, y - 1, 276, 10, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+          else spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+          spr.setCursor(8, y); spr.print(filtrados[pos].label);
+        }
+      }
+    }
+    spr.fillRect(0, 64, 284, 12, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setCursor(4, 66);
+    spr.print(modalState.nivelMenu === 0 ? "[1-3] Directo  [=] Entrar  [MOD] Salir" : modalState.modoBuscar ? "[ALP] Volver  [SHIFT] Borrar" : "[ALP] Buscar  [UP/DW] Sel  [=] Pegar");
+    return;
+  }
+
+  if (subPantalla === "PLANTILLAS") {
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(5, 3); spr.print("INSERTAR PLANTILLA [EXP]");
+    plantillasRapidas.forEach((pTxt, i) => {
+      const y = 16 + i * 10;
+      if (i === modalState.sel) { spr.fillRect(3, y - 1, 278, 10, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+      else spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+      spr.setCursor(6, y); spr.print(pTxt);
+    });
+    return;
+  }
+
+  if (subPantalla === "INT_SUM") {
+    const m = modalState;
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(5, 3);
+    spr.print((m.tipoOp === 1 ? "INT " : "SUM ") + (m.subModo === 0 ? "[MATH]" : m.subModo === 1 ? "[A-Z]" : "[V-CALC]"));
+    spr.setCursor(220, 3); spr.print("[ANS:OK]");
+    if (m.subModo === 2) {
+      spr.drawFastHLine(0, 33, 284, m.focoPiso ? COLOR_TEXTO : COLOR_CURSOR);
+      spr.setTextColor(COLOR_TEXTO, COLOR_FONDO); spr.setCursor(4, 18);
+      if (m.pisoSel === 0) spr.print("L.SUP: " + m.lSup + "_");
+      else if (m.pisoSel === 1) spr.print("NUM: " + m.fNum + "_");
+      else if (m.pisoSel === 2) spr.print("DEN: " + m.fDen + "_");
+      else spr.print("L.INF: " + m.lInf + "_");
+      for (let f = 0; f < 3; f++) for (let c = 0; c < 10; c++) {
+        const x = 3 + c * 28, y = 35 + f * 10, t = virtCalcPlantilla[f][c];
+        if (f === m.vY && c === m.vX && !m.focoPiso) { spr.fillRect(x, y, 26, 9, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+        else { spr.fillRect(x, y, 26, 9, COLOR_CURSOR); spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR); }
+        spr.setCursor(x + 13 - t.length * 3, y + 1); spr.print(t);
+      }
+    } else {
+      const sx = 18;
+      if (m.tipoOp === 1) { spr.drawLine(sx + 4, 18, sx + 4, 55, COLOR_TEXTO); spr.drawLine(sx + 5, 18, sx + 5, 55, COLOR_TEXTO); }
+      else { spr.drawLine(sx, 17, sx + 13, 17, COLOR_TEXTO); spr.drawLine(sx, 17, sx + 6, 36, COLOR_TEXTO); spr.drawLine(sx + 6, 36, sx, 55, COLOR_TEXTO); spr.drawLine(sx, 54, sx + 13, 54, COLOR_TEXTO); }
+      spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+      if (m.modoVisual >= 2 || m.tipoOp === 2) { spr.setCursor(30, 17); spr.print(m.lSup + (m.pisoSel === 0 ? "_" : "")); }
+      if (m.modoVisual === 0 || m.modoVisual === 2) {
+        spr.setCursor(38, 34); spr.print(m.fNum + (m.pisoSel === 1 ? "_" : ""));
+        if (m.tipoOp === 1) { spr.setCursor(spr.getCursorX() + 6, 34); spr.print(m.difVar); }
+      } else {
+        spr.setCursor(38, 25); spr.print(m.fNum + (m.pisoSel === 1 ? "_" : ""));
+        const lineW = Math.min(170, Math.max(45, Math.max(m.fNum.length, m.fDen.length) * 6 + 10));
+        spr.drawFastHLine(36, 36, lineW, COLOR_TEXTO);
+        spr.setCursor(38, 41); spr.print(m.fDen + (m.pisoSel === 2 ? "_" : ""));
+        if (m.tipoOp === 1) { spr.setCursor(40 + lineW, 34); spr.print(m.difVar); }
+      }
+      if (m.modoVisual >= 2 || m.tipoOp === 2) { spr.setCursor(30, 52); spr.print(m.lInf + (m.pisoSel === 3 ? "_" : "")); }
+      if (m.subModo === 1) dibujarMapaTecladoAZ();
+    }
+    spr.fillRect(0, 64, 284, 12, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setCursor(5, 66); spr.print("[ALP]Tecl [Pol]Mod [ENG]Dif [ANS]OK");
+    return;
+  }
+
+  if (subPantalla === "TEXTO_LARGO") {
+    modalState.limNeg = renderTextoPaginado(modalState.titulo, modalState.contenido, modalState.scrollY, "[UP/DW]Ln [L/R]Pag [=/MOD]Salir");
+    return;
+  }
+
+  if (subPantalla === "RESP_IA") {
+    modalState.limNeg = renderTextoPaginado(null, modalState.contenido, modalState.scrollY, "[UP/DW]Ln [ENG]Duda [ALP:G] [=]Sal", 6, 62, 14);
+    return;
+  }
+
+  if (subPantalla === "HIST_EXP") {
+    modalState.limNeg = renderTextoPaginado(`MEMORIA IA [${modalState.idx + 1}/3] (EXP: Anterior)`, historialIA[modalState.idx], modalState.scrollY, "[EXP] Sig  [UP/DW] Scroll  [MOD] Salir");
+    return;
+  }
+
+  if (subPantalla === "APUNTES") {
+    const m = modalState;
+    const qLow = m.query.toLowerCase();
+    const coinc = [];
+    for (let i = 0; i < bancoApuntes.length; i++) {
+      if (hojaApuntes[i] === m.hojaActiva && (!qLow || bancoApuntes[i].toLowerCase().includes(qLow))) coinc.push(i);
+    }
+    m.coinc = coinc;
+    if (m.selApunte >= coinc.length) m.selApunte = Math.max(0, coinc.length - 1);
+
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(4, 3); spr.print("B: " + m.query + "_");
+    spr.setCursor(160, 3); spr.print(`[HOJA ${m.hojaActiva}/${totalHojasApuntes}]`);
+    spr.setCursor(250, 3); spr.print(m.modoT === 2 ? "[V]" : m.modoT === 1 ? "[A-Z]" : "[MAT]");
+
+    if (m.modoT === 2) {
+      spr.setTextColor(COLOR_TEXTO, COLOR_FONDO); spr.setCursor(4, 18);
+      spr.print(coinc.length ? "> " + bancoApuntes[coinc[m.selApunte]].substring(0, 40) : "Sin coincidencias");
+      for (let f = 0; f < 3; f++) for (let c = 0; c < 10; c++) {
+        const x = 4 + c * 28, y = 35 + f * 13, tS = m.pagV === 0 ? virtLetras[f][c] : virtCientifica[f][c];
+        if (f === m.vY && c === m.vX) { spr.fillRect(x, y, 26, 12, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+        else { spr.fillRect(x, y, 26, 12, COLOR_CURSOR); spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR); }
+        spr.setCursor(x + 13 - tS.length * 3, y + 2); spr.print(tS);
+      }
+    } else {
+      if (!coinc.length) { spr.setTextColor(COLOR_TEXTO, COLOR_FONDO); spr.setCursor(10, 30); spr.print("Vacio / Sin apuntes en Firebase."); }
+      else {
+        let curY = 16 - m.scrollListY;
+        coinc.forEach((idxAp, i) => {
+          const txt = bancoApuntes[idxAp];
+          const lineas = Math.max(1, Math.ceil(txt.length / 44));
+          const itemH = lineas * 10 + 4;
+          if (i === m.selApunte) {
+            if (curY < 15) { m.scrollListY -= (15 - curY); curY = 15; }
+            else if (curY + itemH > 62) { m.scrollListY += (curY + itemH - 62); curY = 62 - itemH; }
+            spr.drawRect(2, curY, 280, itemH, COLOR_CURSOR);
+            spr.fillRect(2, curY, 3, itemH, COLOR_TEXTO);
+          }
+          let cx = 8, cy = curY + 2;
+          spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+          for (let ch of txt) {
+            if (ch === '\n') { cx = 8; cy += 10; continue; }
+            if (cy >= 15 && cy < 60) { spr.setCursor(cx, cy); spr.print(ch); }
+            cx += 6; if (cx > 275) { cx = 8; cy += 10; }
+          }
+          curY += itemH;
+        });
+      }
+      spr.fillRect(0, 64, 284, 12, COLOR_CURSOR);
+      spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+      spr.setCursor(4, 66); spr.print("[ALP]Tcl [ab/c|RAIZ]Hoj [=]Opc [MOD]Sal");
+    }
+
+    if (m.menuAccion) {
+      spr.fillRect(8, 20, 268, 30, COLOR_FONDO);
+      spr.drawRect(8, 20, 268, 30, COLOR_CURSOR);
+      spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+      spr.setCursor(12, 24); spr.print("ACCION:");
+      [" 1.Leer ", " 2.A IA ", " 3.Edit "].forEach((lbl, k) => {
+        spr.setCursor(60 + k * 56, 24);
+        if (m.opcActiva === k + 1) { spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); spr.print(lbl); }
+        else { spr.setTextColor(COLOR_TEXTO, COLOR_FONDO); spr.print(lbl); }
+      });
+      spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+      spr.setCursor(12, 38); spr.print("[< >] Mover  [=] OK  [MOD] Salir");
+    }
+    return;
+  }
+
+  if (subPantalla === "FOTOS") {
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(4, 3); spr.print("FOTOS NUBE (5 RANURAS) - DESCARGA X1");
+    for (let i = 0; i < 5; i++) {
+      const y = 16 + i * 9;
+      if (i === modalState.selFoto) { spr.fillRect(4, y - 1, 276, 9, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+      else spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+      spr.setCursor(8, y);
+      if (slotFotoEnRAM === i && bufferFotoUnica.length > 0) {
+        const kb = Math.floor((bufferFotoUnica.length * 3) / 4096);
+        spr.print(`Ranura ${i + 1} [EN RAM: ${kb} KB]`);
+      } else {
+        spr.print(`Ranura ${i + 1} [Nube - Presiona = para bajar]`);
+      }
+    }
+    spr.fillRect(0, 64, 284, 12, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setCursor(4, 66); spr.print("[=]Bajar/IA [Pol]Lib RAM [MOD]Sal");
+    return;
+  }
+
+  if (subPantalla === "BUZON") {
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(5, 3); spr.print(`BUZON [${ES_CALC_1 ? "CALC 1" : "CALC 2"}]`);
+    let prev = (mensajeBuzon || "[Vacio]").replace(/\n/g, " ");
+    if (prev.length > 26) prev = prev.substring(0, 26) + "..";
+    const ops = ["1. Leer Recibido: " + prev, "2. Pasar Recibido a Editor IA", "3. Enviar Ultima Respuesta IA", "4. Actualizar Buzon Ahora"];
+    ops.forEach((op, i) => {
+      const y = 17 + i * 11;
+      if (i === modalState.sel) { spr.fillRect(4, y - 1, 276, 10, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+      else spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+      spr.setCursor(8, y); spr.print(op);
+    });
+    spr.fillRect(0, 64, 284, 12, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setCursor(5, 66); spr.print("[UP/DW] Sel  [=] Elegir  [MOD] Salir");
+    return;
+  }
+
+  if (subPantalla === "CONFIG") {
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(5, 3); spr.print(`CONFIG [${ES_CALC_1 ? "CALC 1" : "CALC 2"}] FIREBASE`);
+    const ops = [
+      "1. Materia: " + nombresPromptProfe[indicePromptProfe],
+      "2. Modelo:  " + nombresCortosAI[indiceModeloAI],
+      "3. Rol ID:  " + (ES_CALC_1 ? "CALC 1 (Envia a C2)" : "CALC 2 (Envia a C1)"),
+      "4. Limpiar: Liberar RAM y Recargar"
+    ];
+    ops.forEach((op, i) => {
+      const y = 17 + i * 11;
+      if (i === modalState.sel) { spr.fillRect(4, y - 1, 276, 10, COLOR_TEXTO); spr.setTextColor(COLOR_FONDO, COLOR_TEXTO); }
+      else spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+      spr.setCursor(8, y); spr.print(op);
+    });
+    spr.fillRect(0, 64, 284, 12, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setCursor(5, 66); spr.print("[UP/DW] Sel  [=] Cambiar  [MOD] Salir");
+    return;
+  }
+
+  if (subPantalla === "DUDA") {
+    spr.fillSprite(COLOR_FONDO);
+    spr.fillRect(0, 0, 284, 14, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setTextSize(1); spr.setCursor(5, 3);
+    spr.print("DUDA RAPIDA IA " + (modalState.modoAlfa ? "[A-Z]" : "[MAT]"));
+    if (modalState.modoAlfa) { spr.setCursor(135, 3); spr.print(modalState.mayus ? "(MAY)" : "(min)"); }
+    spr.setTextColor(COLOR_TEXTO, COLOR_FONDO);
+    const vista = modalState.duda + "_";
+    let cx = 5, cy = 18;
+    for (let c of vista) {
+      if (cy <= 52) { spr.setCursor(cx, cy); spr.print(c); }
+      cx += 6; if (cx > 274) { cx = 5; cy += 11; }
+    }
+    spr.fillRect(0, 64, 284, 12, COLOR_CURSOR);
+    spr.setTextColor(COLOR_TEXTO, COLOR_CURSOR);
+    spr.setCursor(4, 66); spr.print("[ALP]Mod [SHT]May/Bor [=]Env [MOD]Can");
+    return;
+  }
+
+  if (!modoSecreto) dibujarPantallaFalsa();
+  else if (estadoSistema === 0) dibujarMenuPrincipal();
+  else if (estadoSistema === 2) actualizarModoTactico();
+  else if (estadoSistema === 3) mostrarPreguntasCargadas();
+}
+
+setInterval(() => {
+  if (!modoSecreto && !pantallaSuspendida && subPantalla === "NORMAL") {
+    cursorVisible = !cursorVisible;
+    dibujarPantallaFalsa();
+  }
+}, 500);
+
+// ==========================================
+// MANEJO DE TECLAS (TÁCTIL / RATÓN / TECLADO PC)
+// ==========================================
+async function procesarTecla(tk) {
+  teclaPresionadaActiva = mapAlpha[tk] || "";
+
+  if (pantallaSuspendida) {
+    if (tk === "ON") {
+      pantallaSuspendida = false;
+      modoSecreto = false;
+      shiftActivo = false;
+      estadoSistema = 0;
+      subPantalla = "NORMAL";
+      operacionFalsa = "";
+      cursorFalso = 0;
+      resultadoFalso = "0.";
+      setBrillo(brilloGuardado > 0 ? brilloGuardado : 220);
+      renderActual();
+    }
+    return;
+  }
+
+  // --- SUBPANTALLAS MODALES ---
+  if (subPantalla === "DINO") {
+    if (tk === "UP" || tk === "=" || tk === "2") modalState.salto = true;
+    else if (tk === "DOWN" || tk === "8") modalState.agacha = true;
+    else if (tk === "AC" || tk === "MODE" || tk === "DEL") { subPantalla = "NORMAL"; renderActual(); }
+    return;
+  }
+  if (subPantalla === "BREAKOUT") {
+    if (tk === "UP" || tk === "2") modalState.arriba = true;
+    else if (tk === "DOWN" || tk === "8") modalState.abajo = true;
+    else if (tk === "=" || tk === "ANS") modalState.reinicio = true;
+    else if (tk === "AC" || tk === "MODE" || tk === "DEL") { subPantalla = "NORMAL"; renderActual(); }
+    return;
+  }
+  if (subPantalla === "PROMPT") {
+    const maxOpc = modalState.postFotoEdicion ? 3 : 4;
+    if (tk === "UP") modalState.sel = modalState.sel > 1 ? modalState.sel - 1 : maxOpc;
+    else if (tk === "DOWN") modalState.sel = modalState.sel < maxOpc ? modalState.sel + 1 : 1;
+    else if (tk === "ANS" || tk === "=") { const cb = modalState.onSelect; const s = modalState.sel; subPantalla = "NORMAL"; cb(s); return; }
+    else if (tk === "MODE") { subPantalla = "NORMAL"; }
+    renderActual(); return;
+  }
+  if (subPantalla === "TEXTO_LARGO") {
+    if (tk === "=" || tk === "MODE") { const cb = modalState.onClose; subPantalla = "NORMAL"; if (cb) cb(); else renderActual(); return; }
+    else if (tk === "DOWN") { modalState.scrollY -= 12; if (modalState.scrollY < modalState.limNeg - 60) modalState.scrollY = 0; }
+    else if (tk === "UP") modalState.scrollY = Math.min(0, modalState.scrollY + 12);
+    else if (tk === "RIGHT") modalState.scrollY = Math.max(modalState.limNeg, modalState.scrollY - 48);
+    else if (tk === "LEFT") modalState.scrollY = Math.min(0, modalState.scrollY + 48);
+    renderActual(); return;
+  }
+  if (subPantalla === "RESP_IA") {
+    if (tk === "=" || tk === "MODE") { subPantalla = "NORMAL"; renderActual(); return; }
+    else if (tk === "ENG") { abrirDudaSeguimiento(); return; }
+    else if (tk === "ALPHA") {
+      preguntaGuardada = modalState.esFoto ? "[CONSULTA FOTO]" : mensaje;
+      respuestaGuardada = modalState.contenido;
+      spr.fillRect(60, 25, 160, 24, COLOR_TEXTO);
+      spr.setTextColor(COLOR_FONDO, COLOR_TEXTO);
+      spr.setTextSize(1); spr.setCursor(85, 33); spr.print("GUARDADO OK [++]");
+      setTimeout(renderActual, 900); return;
+    }
+    else if (tk === "SHIFT") { shiftActivo = true; return; }
+    else if (shiftActivo && tk === "EXP") { shiftActivo = false; await enviarMensajeFirebase(modalState.contenido); renderActual(); return; }
+    else if (shiftActivo && tk === "AC") {
+      modoSecreto = false; shiftActivo = false; estadoSistema = 0; subPantalla = "NORMAL";
+      historialTeclas = ""; mensaje = ""; cacheRespuestaIA = ""; liberarMemoriaSecciones();
+      renderActual(); return;
+    }
+    else if (tk === "DOWN") { modalState.scrollY -= 14; if (modalState.scrollY < modalState.limNeg - 58) modalState.scrollY = 0; }
+    else if (tk === "UP") modalState.scrollY = Math.min(0, modalState.scrollY + 14);
+    else if (tk === "RIGHT") modalState.scrollY = Math.max(modalState.limNeg, modalState.scrollY - 56);
+    else if (tk === "LEFT") modalState.scrollY = Math.min(0, modalState.scrollY + 56);
+    renderActual(); return;
+  }
+  if (subPantalla === "HIST_EXP") {
+    if (tk === "EXP") { modalState.idx = (modalState.idx + 1) % 3; if (!historialIA[modalState.idx]) modalState.idx = 0; modalState.scrollY = 0; }
+    else if (tk === "=" || tk === "MODE" || tk === "AC") { subPantalla = "NORMAL"; }
+    else if (tk === "DOWN") modalState.scrollY = Math.max(modalState.limNeg, modalState.scrollY - 12);
+    else if (tk === "UP") modalState.scrollY = Math.min(0, modalState.scrollY + 12);
+    renderActual(); return;
+  }
+  if (subPantalla === "DUDA") {
+    if (tk === "MODE") { subPantalla = "RESP_IA"; modalState.contenido = cacheRespuestaIA; renderActual(); return; }
+    else if (tk === "ALPHA") modalState.modoAlfa = !modalState.modoAlfa;
+    else if (tk === "SHIFT") { if (modalState.modoAlfa) modalState.mayus = !modalState.mayus; else modalState.duda = modalState.duda.slice(0, -1); }
+    else if (tk === "DEL") modalState.duda = modalState.duda.slice(0, -1);
+    else if (tk === "=" || tk === "ANS") {
+      if (modalState.duda.length > 0) { await ejecutarConsultaGemini(1, -2, modalState.duda); return; }
+    } else if (!["UP","DOWN","LEFT","RIGHT","Pol(","nCr","x^-1","EXP","ENG"].includes(tk)) {
+      let ch = modalState.modoAlfa ? (mapAlpha[tk] || "") : tk;
+      if (ch === "Sin") ch = "sin("; else if (ch === "cos") ch = "cos("; else if (ch === "tan") ch = "tan(";
+      else if (ch === "ln") ch = "ln("; else if (ch === "log") ch = "log("; else if (ch === "RAIZ") ch = "raiz(";
+      else if (ch === "x^2") ch = "^2"; else if (ch === "x^3") ch = "^3";
+      if (ch.length === 1 && modalState.modoAlfa && !modalState.mayus) ch = ch.toLowerCase();
+      if (ch && modalState.duda.length + ch.length < 160) modalState.duda += ch;
+    }
+    renderActual(); return;
+  }
+  if (subPantalla === "UNIDADES") {
+    if (modalState.nivelMenu === 0) {
+      if (["1","2","3"].includes(tk)) { modalState.selCat = parseInt(tk) - 1; modalState.nivelMenu = 1; modalState.selItem = 0; }
+      else if (tk === "UP") modalState.selCat = modalState.selCat > 0 ? modalState.selCat - 1 : 2;
+      else if (tk === "DOWN") modalState.selCat = (modalState.selCat + 1) % 3;
+      else if (tk === "=" || tk === "ANS") { modalState.nivelMenu = 1; modalState.selItem = 0; }
+      else if (tk === "MODE") subPantalla = "NORMAL";
+    } else {
+      if (tk === "ALPHA") modalState.modoBuscar = !modalState.modoBuscar;
+      else if (modalState.modoBuscar) {
+        if (tk === "SHIFT" || tk === "DEL") { modalState.filtro = modalState.filtro.slice(0, -1); modalState.selItem = 0; }
+        else if (tk === "=" || tk === "ANS") modalState.modoBuscar = false;
+        else if (tk === "MODE") { if (modalState.filtro) modalState.filtro = ""; else modalState.modoBuscar = false; }
+        else { const ch = mapAlpha[tk] || tk; if (ch.length === 1 && modalState.filtro.length < 12) modalState.filtro += ch; }
+      } else {
+        const len = modalState.filtrados.length;
+        if (tk === "UP" && len) modalState.selItem = modalState.selItem > 0 ? modalState.selItem - 1 : len - 1;
+        else if (tk === "DOWN" && len) modalState.selItem = (modalState.selItem + 1) % len;
+        else if (tk === "RIGHT" && len) modalState.selItem = Math.min(len - 1, modalState.selItem + 4);
+        else if (tk === "LEFT" && len) modalState.selItem = Math.max(0, modalState.selItem - 4);
+        else if ((tk === "=" || tk === "ANS") && len) {
+          const ins = modalState.filtrados[modalState.selItem].factor;
+          if (mensaje.length + ins.length < MAX_LETRAS) {
+            mensaje = mensaje.slice(0, cursorPregunta) + ins + mensaje.slice(cursorPregunta);
+            cursorPregunta += ins.length; seguirCursor = true;
+          }
+          subPantalla = "NORMAL";
+        } else if (tk === "MODE") {
+          if (modalState.filtro) modalState.filtro = ""; else modalState.nivelMenu = 0;
+        }
+      }
+    }
+    renderActual(); return;
+  }
+  if (subPantalla === "PLANTILLAS") {
+    if (tk === "UP") modalState.sel = modalState.sel > 0 ? modalState.sel - 1 : plantillasRapidas.length - 1;
+    else if (tk === "DOWN") modalState.sel = (modalState.sel + 1) % plantillasRapidas.length;
+    else if (tk === "=") {
+      const ins = plantillasRapidas[modalState.sel];
+      if (mensaje.length + ins.length < MAX_LETRAS) {
+        mensaje = mensaje.slice(0, cursorPregunta) + ins + mensaje.slice(cursorPregunta);
+        cursorPregunta += ins.length; seguirCursor = true;
+      }
+      subPantalla = "NORMAL";
+    } else if (tk === "MODE" || tk === "EXP") subPantalla = "NORMAL";
+    renderActual(); return;
+  }
+  if (subPantalla === "INT_SUM") {
+    const m = modalState;
+    const pisoValido = p => m.tipoOp === 2 ? (m.modoVisual === 0 || m.modoVisual === 2 ? [0,1,3].includes(p) : true) :
+      (m.modoVisual === 0 ? p === 1 : m.modoVisual === 1 ? [1,2].includes(p) : m.modoVisual === 2 ? [0,1,3].includes(p) : true);
+    const borrarPiso = () => {
+      if (m.pisoSel === 0) m.lSup = m.lSup.slice(0, -1);
+      else if (m.pisoSel === 1) m.fNum = m.fNum.slice(0, -1);
+      else if (m.pisoSel === 2) m.fDen = m.fDen.slice(0, -1);
+      else m.lInf = m.lInf.slice(0, -1);
+    };
+    const insertarPiso = s => {
+      if (m.pisoSel === 0 && m.lSup.length < 10) m.lSup += s;
+      else if (m.pisoSel === 1 && m.fNum.length < 28) m.fNum += s;
+      else if (m.pisoSel === 2 && m.fDen.length < 28) m.fDen += s;
+      else if (m.pisoSel === 3 && m.lInf.length < 10) m.lInf += s;
+    };
+    if (tk === "ALPHA") { m.subModo = (m.subModo + 1) % 3; m.focoPiso = false; }
+    else if (tk === "Pol(") { m.modoVisual = (m.modoVisual + 1) % 4; do { m.pisoSel = (m.pisoSel + 1) % 4; } while (!pisoValido(m.pisoSel)); }
+    else if (tk === "ENG" && m.tipoOp === 1) { const d = ["dx","dt","dy","dz","du"]; m.difVar = d[(d.indexOf(m.difVar) + 1) % d.length]; }
+    else if (tk === "SHIFT") m.localShift = !m.localShift;
+    else if (m.subModo === 2) {
+      if (m.focoPiso) {
+        if (tk === "UP") { do { m.pisoSel = m.pisoSel === 0 ? 3 : m.pisoSel - 1; } while (!pisoValido(m.pisoSel)); }
+        else if (tk === "DOWN") { do { m.pisoSel = (m.pisoSel + 1) % 4; } while (!pisoValido(m.pisoSel)); }
+        else if (tk === "DEL") borrarPiso();
+        else if (tk === "MODE") m.focoPiso = false;
+      } else {
+        if (tk === "UP") { if (m.vY === 0) m.focoPiso = true; else m.vY--; }
+        else if (tk === "DOWN") m.vY = (m.vY + 1) % 3;
+        else if (tk === "LEFT") m.vX = m.vX > 0 ? m.vX - 1 : 9;
+        else if (tk === "RIGHT") m.vX = (m.vX + 1) % 10;
+        else if (tk === "=" && m.vX !== 0) {
+          let ins = virtCalcPlantilla[m.vY][m.vX];
+          if (ins === "del") borrarPiso();
+          else {
+            if (ins === "sqrt") ins = "\x04(";
+            else if (["sin","cos","tan","ln","log"].includes(ins)) ins += "(";
+            else if (ins === "^2") ins = "\x11";
+            insertarPiso(ins);
+          }
+        }
+      }
+    } else {
+      if (tk === "UP") { do { m.pisoSel = m.pisoSel === 0 ? 3 : m.pisoSel - 1; } while (!pisoValido(m.pisoSel)); }
+      else if (tk === "DOWN") { do { m.pisoSel = (m.pisoSel + 1) % 4; } while (!pisoValido(m.pisoSel)); }
+      else if (tk === "DEL") borrarPiso();
+      else if (tk === "ANS" || tk === "=") {
+        const cuerpo = (m.modoVisual === 1 || m.modoVisual === 3) ? `(${m.fNum})/(${m.fDen})` : m.fNum;
+        const resF = m.tipoOp === 1
+          ? ((m.modoVisual <= 1) ? `\x01(${cuerpo})${m.difVar}` : `\x01[${m.lInf} a ${m.lSup}](${cuerpo})${m.difVar}`)
+          : ((m.modoVisual <= 1) ? `\x02(${cuerpo})` : `\x02[${m.lInf} a ${m.lSup}](${cuerpo})`);
+        if (mensaje.length + resF.length < MAX_LETRAS) {
+          mensaje = mensaje.slice(0, cursorPregunta) + resF + mensaje.slice(cursorPregunta);
+          cursorPregunta += resF.length; seguirCursor = true;
+        }
+        subPantalla = "NORMAL";
+      } else if (tk === "MODE") subPantalla = "NORMAL";
+      else {
+        let ch = m.subModo === 1 ? (mapAlpha[tk] || "") : tk;
+        if (m.subModo === 0) {
+          if (ch === "EXP") { ch = m.localShift ? "\x0B" : "x10^"; m.localShift = false; }
+          else if (ch === "RAIZ") { ch = m.localShift ? "^3" : "\x04("; m.localShift = false; }
+          else if (ch === "Sin") ch = "sin("; else if (ch === "cos") ch = "cos("; else if (ch === "tan") ch = "tan(";
+          else if (ch === "ln") ch = "ln("; else if (ch === "log") ch = "log("; else if (ch === "x^2") ch = "\x11";
+        }
+        if (ch && !["LEFT","RIGHT","Pol(","nCr","x^-1","SHIFT"].includes(ch)) insertarPiso(ch);
+      }
+    }
+    renderActual(); return;
+  }
+  if (subPantalla === "APUNTES") {
+    const m = modalState;
+    if (m.menuAccion) {
+      if (tk === "RIGHT") m.opcActiva = (m.opcActiva % 3) + 1;
+      else if (tk === "LEFT") m.opcActiva = m.opcActiva > 1 ? m.opcActiva - 1 : 3;
+      else if (tk === "MODE") m.menuAccion = false;
+      else if (tk === "=" || tk === "ANS" || ["1","2","3"].includes(tk)) {
+        const opc = ["1","2","3"].includes(tk) ? parseInt(tk) : m.opcActiva;
+        const apSel = bancoApuntes[m.coinc[m.selApunte]];
+        m.menuAccion = false;
+        if (opc === 1) { abrirTextoLargo("LECTURA APUNTE", apSel, () => { subPantalla = "APUNTES"; renderActual(); }); return; }
+        else if (opc === 2) { mensaje = apSel; cursorPregunta = mensaje.length; estadoSistema = 2; subPantalla = "NORMAL"; renderActual(); return; }
+        else if (opc === 3) { mensaje = apSel; cursorPregunta = mensaje.length; estadoSistema = 2; subModoTeclado = 2; focoEnTextoVirtual = false; subPantalla = "NORMAL"; renderActual(); return; }
+      }
+      renderActual(); return;
+    }
+    if (tk === "MODE") { subPantalla = "NORMAL"; renderActual(); return; }
+    else if (tk === "ALPHA") m.modoT = (m.modoT + 1) % 3;
+    else if (tk === "a b/c" && m.modoT !== 2 && !m.query) { m.hojaActiva = m.hojaActiva > 1 ? m.hojaActiva - 1 : totalHojasApuntes; m.selApunte = 0; m.scrollListY = 0; }
+    else if (tk === "RAIZ" && m.modoT !== 2 && !m.query) { m.hojaActiva = (m.hojaActiva % totalHojasApuntes) + 1; m.selApunte = 0; m.scrollListY = 0; }
+    else if (tk === "Pol(") { await cargarApuntesFirebase(); m.selApunte = 0; m.scrollListY = 0; }
+    else if ((tk === "ANS" || tk === "=") && m.coinc.length) { m.menuAccion = true; m.opcActiva = 1; }
+    else if (tk === "SHIFT" || tk === "DEL") { m.query = m.query.slice(0, -1); m.selApunte = 0; m.scrollListY = 0; }
+    else if (m.modoT === 2) {
+      if (tk === "UP") m.vY = m.vY > 0 ? m.vY - 1 : 2;
+      else if (tk === "DOWN") m.vY = (m.vY + 1) % 3;
+      else if (tk === "LEFT") m.vX = m.vX > 0 ? m.vX - 1 : 9;
+      else if (tk === "RIGHT") m.vX = (m.vX + 1) % 10;
+      else if (tk === "=") {
+        if (m.vX === 0) m.pagV = (m.pagV + 1) % 2;
+        else { const ch = (m.pagV === 0 ? virtLetras : virtCientifica)[m.vY][m.vX]; if (m.query.length < 20) m.query += ch; }
+      }
+    } else {
+      if (tk === "UP" && m.coinc.length) m.selApunte = m.selApunte > 0 ? m.selApunte - 1 : m.coinc.length - 1;
+      else if (tk === "DOWN" && m.coinc.length) m.selApunte = (m.selApunte + 1) % m.coinc.length;
+      else { const ch = m.modoT === 1 ? (mapAlpha[tk] || "") : tk; if (ch.length === 1 && m.query.length < 20) m.query += ch; }
+    }
+    renderActual(); return;
+  }
+  if (subPantalla === "FOTOS") {
+    if (tk === "UP") modalState.selFoto = modalState.selFoto > 0 ? modalState.selFoto - 1 : 4;
+    else if (tk === "DOWN") modalState.selFoto = (modalState.selFoto + 1) % 5;
+    else if (tk === "Pol(") { bufferFotoUnica = ""; slotFotoEnRAM = -1; }
+    else if (tk === "ANS" || tk === "=") {
+      const sel = modalState.selFoto;
+      if (slotFotoEnRAM !== sel || !bufferFotoUnica) {
+        spr.fillSprite(COLOR_FONDO); spr.setTextColor(COLOR_TEXTO, COLOR_FONDO); spr.setTextSize(1);
+        spr.setCursor(45, 32); spr.print(`Descargando Ranura ${sel + 1}...`);
+        const b64 = decodificarJsonString(await firebaseGET(`/fotos/slot${sel + 1}`));
+        if (b64.length > 50) { bufferFotoUnica = b64; slotFotoEnRAM = sel; }
+        else { abrirTextoLargo("AVISO", `La Ranura ${sel + 1} esta vacia en Firebase.`, () => { subPantalla = "FOTOS"; renderActual(); }); return; }
+      }
+      abrirMenuPrompt(true, false, async eleccion => {
+        if (eleccion > 0) await ejecutarConsultaGemini(eleccion, sel);
+        else { subPantalla = "FOTOS"; renderActual(); }
+      });
+      return;
+    } else if (tk === "MODE") subPantalla = "NORMAL";
+    renderActual(); return;
+  }
+  if (subPantalla === "BUZON") {
+    const rutaMiBuzon = ES_CALC_1 ? "/buzon/calc1" : "/buzon/calc2";
+    if (tk === "UP") modalState.sel = modalState.sel > 0 ? modalState.sel - 1 : 3;
+    else if (tk === "DOWN") modalState.sel = (modalState.sel + 1) % 4;
+    else if (tk === "=" || tk === "ANS") {
+      if (modalState.sel === 0) { abrirTextoLargo("MENSAJE RECIBIDO", mensajeBuzon || "No hay mensajes nuevos en la nube.", () => { subPantalla = "BUZON"; renderActual(); }); return; }
+      else if (modalState.sel === 1 && mensajeBuzon) { mensaje = mensajeBuzon.slice(0, MAX_LETRAS); cursorPregunta = mensaje.length; estadoSistema = 2; subPantalla = "NORMAL"; renderActual(); return; }
+      else if (modalState.sel === 2) {
+        if (cacheRespuestaIA) await enviarMensajeFirebase(cacheRespuestaIA);
+        else { abrirTextoLargo("AVISO", "No hay ninguna respuesta IA reciente para enviar.", () => { subPantalla = "BUZON"; renderActual(); }); return; }
+      } else if (modalState.sel === 3) {
+        const dec = decodificarJsonString(await firebaseGET(rutaMiBuzon + "/texto"));
+        if (dec) mensajeBuzon = limpiarTexto(dec);
+        await firebasePUT(rutaMiBuzon + "/nuevo", 0);
+        hayMensajeNuevo = false;
+      }
+    } else if (tk === "MODE") subPantalla = "NORMAL";
+    renderActual(); return;
+  }
+  if (subPantalla === "CONFIG") {
+    if (tk === "UP") modalState.sel = modalState.sel > 0 ? modalState.sel - 1 : 3;
+    else if (tk === "DOWN") modalState.sel = (modalState.sel + 1) % 4;
+    else if (tk === "=" || tk === "ANS") {
+      if (modalState.sel === 0) { indicePromptProfe = (indicePromptProfe + 1) % 4; localStorage.setItem("profe", indicePromptProfe); }
+      else if (modalState.sel === 1) { indiceModeloAI = (indiceModeloAI + 1) % 3; localStorage.setItem("modelo", indiceModeloAI); }
+      else if (modalState.sel === 2) { ES_CALC_1 = !ES_CALC_1; localStorage.setItem("es_calc_1", ES_CALC_1); }
+      else if (modalState.sel === 3) { liberarMemoriaSecciones(); await sincronizarPromptsFirebase(); }
+    } else if (tk === "MODE") subPantalla = "NORMAL";
+    renderActual(); return;
+  }
+
+  // --- CONTROLES GLOBALES ---
+  if (tk === "SHIFT") { shiftActivo = !shiftActivo; renderActual(); return; }
+  if (tk === "DEL") {
+    if (shiftActivo) {
+      if (nivelBrillo > 0) { brilloGuardado = nivelBrillo; setBrillo(0); }
+      else setBrillo(brilloGuardado);
+      shiftActivo = false;
+    } else if (!modoSecreto) {
+      if (cursorFalso > 0) { operacionFalsa = operacionFalsa.slice(0, cursorFalso - 1) + operacionFalsa.slice(cursorFalso); cursorFalso--; }
+    } else if (estadoSistema === 2 && cursorPregunta > 0) {
+      mensaje = mensaje.slice(0, cursorPregunta - 1) + mensaje.slice(cursorPregunta); cursorPregunta--; seguirCursor = true;
+    }
+    renderActual(); return;
+  }
+  if (tk === "AC" || tk === "ON") {
+    if (shiftActivo) {
+      modoSecreto = false;
+      shiftActivo = false;
+      estadoSistema = 0;
+      subPantalla = "NORMAL";
+      historialTeclas = "";
+      mensaje = "";
+      cacheRespuestaIA = "";
+      liberarMemoriaSecciones();
+      if (nivelBrillo > 0) brilloGuardado = nivelBrillo;
+      pantallaSuspendida = true;
+      setBrillo(0);
+    } else {
+      shiftActivo = false;
+      if (!modoSecreto) { operacionFalsa = ""; cursorFalso = 0; resultadoFalso = "0."; }
+      else if (estadoSistema === 2) { mensaje = ""; cursorPregunta = 0; scrollEditY = 0; seguirCursor = true; }
+    }
+    renderActual(); return;
+  }
+  if (tk === "MODE" && !modoSecreto) { operacionFalsa = ""; cursorFalso = 0; resultadoFalso = "0."; renderActual(); return; }
+  if (tk === "x^-1") {
+    if (!modoSecreto && shiftActivo) { operacionFalsa = operacionFalsa.slice(0, cursorFalso) + "!" + operacionFalsa.slice(cursorFalso); cursorFalso++; shiftActivo = false; }
+    else { shiftActivo = false; setBrillo(nivelBrillo + 20); }
+    renderActual(); return;
+  }
+  if (tk === "nCr") {
+    if (!modoSecreto) { const sym = shiftActivo ? "P" : "C"; operacionFalsa = operacionFalsa.slice(0, cursorFalso) + sym + operacionFalsa.slice(cursorFalso); cursorFalso++; shiftActivo = false; }
+    else { shiftActivo = false; setBrillo(nivelBrillo - 20); }
+    renderActual(); return;
+  }
+
+  // --- MODO DISFRAZ ---
+  if (!modoSecreto) {
+    historialTeclas = (historialTeclas + tk).slice(-15);
+    if (tk === "LEFT") { if (resultadoFalso.includes("ERROR")) { resultadoFalso = "0."; cursorFalso = operacionFalsa.length; } else if (cursorFalso > 0) cursorFalso--; }
+    else if (tk === "RIGHT") { if (resultadoFalso.includes("ERROR")) { resultadoFalso = "0."; cursorFalso = 0; } else if (cursorFalso < operacionFalsa.length) cursorFalso++; }
+    else if (tk === "UP" && historialFalso.length) { indiceReplay = indiceReplay > 0 ? indiceReplay - 1 : historialFalso.length - 1; operacionFalsa = historialFalso[indiceReplay]; cursorFalso = operacionFalsa.length; resultadoFalso = "0."; }
+    else if (tk === "DOWN" && historialFalso.length) { indiceReplay = (indiceReplay + 1) % historialFalso.length; operacionFalsa = historialFalso[indiceReplay]; cursorFalso = operacionFalsa.length; resultadoFalso = "0."; }
+    else if (tk === "=") evaluarOperacionFalsa();
+    else if (tk === "a b/c") { operacionFalsa = operacionFalsa.slice(0, cursorFalso) + "⌟" + operacionFalsa.slice(cursorFalso); cursorFalso++; }
+    else if (tk === "Pol(") { const sym = shiftActivo ? "Rec(" : "Pol("; operacionFalsa = operacionFalsa.slice(0, cursorFalso) + sym + operacionFalsa.slice(cursorFalso); cursorFalso += 4; shiftActivo = false; }
+    else if (tk === "ALPHA") shiftActivo = false;
+    else {
+      let ins = tk;
+      if (tk === "EXP") { ins = shiftActivo ? "\x0B" : "x10^"; shiftActivo = false; }
+      else if (tk === "RAIZ") { ins = shiftActivo ? "^3" : "\x04("; shiftActivo = false; }
+      else if (["Sin","cos","tan","ln","log"].includes(tk)) { ins = tk.toLowerCase() + "("; shiftActivo = false; }
+      else shiftActivo = false;
+
+      if (operacionFalsa === "" && ["+","-","*","/","^"].includes(ins)) { operacionFalsa = "ANS" + ins; cursorFalso = 3 + ins.length; }
+      else { operacionFalsa = operacionFalsa.slice(0, cursorFalso) + ins + operacionFalsa.slice(cursorFalso); cursorFalso += ins.length; }
+    }
+
+    if (historialTeclas.endsWith(laClave)) {
+      resultadoFalso = "BIENVENIDO";
+      renderActual();
+      await new Promise(r => setTimeout(r, 800));
+      modoSecreto = true;
+      await sincronizarPromptsFirebase();
+      await checarNotificacionBuzon();
+    }
+    renderActual(); return;
+  }
+
+  // --- MODO TÁCTICO SECRETO ---
+  if (tk === "Pol(" && (estadoSistema === 2 || estadoSistema === 3)) {
+    indiceModeloAI = (indiceModeloAI + 1) % 3;
+    renderActual(); return;
+  }
+
+  if (estadoSistema === 0) {
+    if (tk === "LEFT") menuCursor = menuCursor > 0 ? menuCursor - 1 : 5;
+    else if (tk === "RIGHT") menuCursor = (menuCursor + 1) % 6;
+    else if (tk === "UP" || tk === "DOWN") paginaMenu = paginaMenu === 0 ? 1 : 0;
+    else if (tk === "ALPHA") letrasMinusculas = !letrasMinusculas;
+    else if (tk === "EXP") { abrirHistorialEXP(); return; }
+    else if (tk === "=") {
+      if (paginaMenu === 0) {
+        if (menuCursor === 0) { estadoSistema = 2; mensaje = ""; cursorPregunta = 0; scrollEditY = 0; seguirCursor = true; subModoTeclado = 0; focoEnTextoVirtual = false; }
+        else if (menuCursor === 1) { if (!bancoProblemas.length || modoBancoExamen) await cargarProblemasFirebase(false); estadoSistema = 3; }
+        else if (menuCursor === 2) {
+          const cont = (!preguntaGuardada && !respuestaGuardada)
+            ? "No hay registros guardados.\n(Pulsa ALPHA en una respuesta de IA para guardar)."
+            : `P: ${preguntaGuardada}\n\nR: ${respuestaGuardada}`;
+          abrirTextoLargo("HISTORIAL GUARDADO", cont, () => renderActual()); return;
+        }
+        else if (menuCursor === 3) { await abrirMenuApuntes(); return; }
+        else if (menuCursor === 4) { await abrirMenuBuzon(); return; }
+        else if (menuCursor === 5) { abrirMenuConfig(); return; }
+      } else {
+        if (menuCursor === 0) { abrirMenuFotos(); return; }
+        else if (menuCursor === 1) { if (!bancoProblemas.length || !modoBancoExamen) await cargarProblemasFirebase(true); estadoSistema = 3; }
+        else if (menuCursor === 2) { iniciarDino(); return; }
+        else if (menuCursor === 3) { iniciarBreakout(); return; }
+      }
+    }
+  }
+  else if (estadoSistema === 2) {
+    if (tk === "MODE") { estadoSistema = 0; scrollEditY = 0; seguirCursor = true; focoEnTextoVirtual = false; }
+    else if (tk === "ANS") {
+      if (fotoParaEdicion !== -2) {
+        const fIdx = fotoParaEdicion; fotoParaEdicion = -2;
+        abrirMenuPrompt(false, true, async op => {
+          if (op === 1) await ejecutarConsultaGemini(1, -2);
+          else if (op === 2) await ejecutarConsultaGemini(1, fIdx);
+          else if (op === 3) await ejecutarConsultaGemini(2, -2);
+          else renderActual();
+        });
+      } else {
+        abrirMenuPrompt(false, false, async op => {
+          if (op > 0) await ejecutarConsultaGemini(op, -2);
+          else renderActual();
+        });
+      }
+      return;
+    }
+    else if (tk === "ENG" && subModoTeclado === 0) {
+      if (shiftActivo) { shiftActivo = false; abrirMenuPlantillas(); }
+      else abrirConversorUnidades();
+      return;
+    }
+    else if (tk === "ALPHA") { subModoTeclado = (subModoTeclado + 1) % 4; focoEnTextoVirtual = false; }
+    else if (shiftActivo && tk === "EXP" && mensaje) { shiftActivo = false; await enviarMensajeFirebase(mensaje); }
+    else if (shiftActivo && tk === "RIGHT") {
+      shiftActivo = false;
+      if (!bancoDiccionario.length) await cargarDiccionarioFirebase();
+      if (bancoDiccionario[indicePregunta]?.length > 2) {
+        const fig = ` [FIGURA: ${bancoDiccionario[indicePregunta]}]`;
+        if (mensaje.length + fig.length < MAX_LETRAS) {
+          mensaje = mensaje.slice(0, cursorPregunta) + fig + mensaje.slice(cursorPregunta);
+          cursorPregunta += fig.length; seguirCursor = true;
+        }
+      }
+    }
+    else if (subModoTeclado >= 2) {
+      const pagActual = subModoTeclado === 2 ? 1 : 0;
+      if (focoEnTextoVirtual) {
+        if (tk === "LEFT" && cursorPregunta > 0) { cursorPregunta--; seguirCursor = true; }
+        else if (tk === "RIGHT" && cursorPregunta < mensaje.length) { cursorPregunta++; seguirCursor = true; }
+        else if (tk === "UP") { scrollEditY = Math.min(0, scrollEditY + 12); seguirCursor = false; }
+        else if (tk === "DOWN") { scrollEditY -= 12; seguirCursor = false; }
+      } else {
+        if (tk === "UP") { if (cursorVirtualY === 0) focoEnTextoVirtual = true; else cursorVirtualY--; }
+        else if (tk === "DOWN") cursorVirtualY = (cursorVirtualY + 1) % 3;
+        else if (tk === "LEFT") cursorVirtualX = cursorVirtualX > 0 ? cursorVirtualX - 1 : 9;
+        else if (tk === "RIGHT") cursorVirtualX = (cursorVirtualX + 1) % 10;
+        else if (tk === "=") {
+          if (cursorVirtualX === 0) { subModoTeclado = subModoTeclado === 2 ? 3 : 2; cursorVirtualX = 1; cursorVirtualY = 0; }
+          else {
+            let cV = (pagActual === 0 ? virtLetras : virtCientifica)[cursorVirtualY][cursorVirtualX];
+            if (cV === "int") { abrirPlantillaCalculo(1); return; }
+            if (cV === "sum") { abrirPlantillaCalculo(2); return; }
+            const mapG = { oint:'\x03', sqrt:'\x04(', del:'\x05', th:'\x06', mu:'\x07', ohm:'\x08', pi:'\x0B', inf:'\x0C', nab:'\x0E', phi:'\x0F', par:'\x10' };
+            if (mapG[cV]) cV = mapG[cV];
+            if (mensaje.length + cV.length < MAX_LETRAS) {
+              mensaje = mensaje.slice(0, cursorPregunta) + cV + mensaje.slice(cursorPregunta);
+              cursorPregunta += cV.length; seguirCursor = true;
+            }
+          }
+        }
+      }
+    } else {
+      if (tk === "LEFT" && cursorPregunta > 0) { cursorPregunta--; seguirCursor = true; }
+      else if (tk === "RIGHT" && cursorPregunta < mensaje.length) { cursorPregunta++; seguirCursor = true; }
+      else if (tk === "UP") { scrollEditY = Math.min(0, scrollEditY + 12); seguirCursor = false; }
+      else if (tk === "DOWN") { scrollEditY -= 12; seguirCursor = false; }
+      else {
+        let ch = "";
+        if (subModoTeclado === 1) {
+          ch = mapAlpha[tk] || "";
+          if (letrasMinusculas && ch.length === 1) ch = ch.toLowerCase();
+        } else {
+          ch = tk;
+          if (ch === "EXP") { ch = shiftActivo ? "\x0B" : "x10^"; shiftActivo = false; }
+          else if (ch === "RAIZ") { ch = shiftActivo ? "^3" : "\x04("; shiftActivo = false; }
+          else if (ch === "(") {
+            let ab = 0;
+            for (let i = 0; i < cursorPregunta; i++) { if (mensaje[i] === '(') ab++; else if (mensaje[i] === ')') ab--; }
+            const prev = cursorPregunta > 0 ? mensaje[cursorPregunta - 1] : ' ';
+            ch = (ab > 0 && /[0-9a-zA-Z)]/.test(prev)) ? ")" : "(";
+          }
+          else if (["Sin","cos","tan","ln","log"].includes(ch)) ch = ch.toLowerCase() + "(";
+          else if (ch === "x^2") ch = "\x11";
+          else if (ch === "/") ch = "\x12";
+          else shiftActivo = false;
+        }
+        if (ch && mensaje.length < MAX_LETRAS) {
+          mensaje = mensaje.slice(0, cursorPregunta) + ch + mensaje.slice(cursorPregunta);
+          cursorPregunta += ch.length; seguirCursor = true;
+        }
+      }
+    }
+  }
+  else if (estadoSistema === 3) {
+    if (shiftActivo && tk === "RIGHT") {
+      shiftActivo = false;
+      if (!bancoDiccionario.length) await cargarDiccionarioFirebase();
+      const fig = (bancoProblemas.length && bancoDiccionario[indicePregunta]) ? bancoDiccionario[indicePregunta] : "Sin info en diccionario Firebase.";
+      abrirTextoLargo("INFO DE FIGURA", fig, () => renderActual());
+      return;
+    }
+    else if ((tk === "ALPHA" || tk === "=") && bancoProblemas.length) {
+      shiftActivo = false;
+      mensaje = bancoProblemas[indicePregunta];
+      cursorPregunta = mensaje.length; scrollEditY = 0; seguirCursor = true; estadoSistema = 2;
+      subModoTeclado = tk === "ALPHA" ? 2 : 0; focoEnTextoVirtual = false;
+    }
+    else if (tk === "UP" && bancoProblemas.length) indicePregunta = indicePregunta > 0 ? indicePregunta - 1 : bancoProblemas.length - 1;
+    else if (tk === "DOWN" && bancoProblemas.length) indicePregunta = (indicePregunta + 1) % bancoProblemas.length;
+    else if (tk === "ANS" && bancoProblemas.length) {
+      mensaje = bancoProblemas[indicePregunta];
+      abrirMenuPrompt(false, false, async op => {
+        if (op > 0) await ejecutarConsultaGemini(op, -2);
+        else renderActual();
+      });
+      return;
+    }
+    else if (tk === "MODE") estadoSistema = 0;
+  }
+
+  renderActual();
+}
+
+// Eventos táctiles y de ratón en botones
+document.querySelectorAll("[data-key]").forEach(btn => {
+  const tk = btn.getAttribute("data-key");
+  const down = e => { e.preventDefault(); procesarTecla(tk); };
+  const up = () => {
+    teclaPresionadaActiva = "";
+    if (subPantalla === "DINO") { modalState.salto = false; modalState.agacha = false; }
+    if (subPantalla === "BREAKOUT") { modalState.arriba = false; modalState.abajo = false; modalState.reinicio = false; }
+  };
+  btn.addEventListener("pointerdown", down);
+  btn.addEventListener("pointerup", up);
+  btn.addEventListener("pointerleave", up);
+});
+
+// Soporte para teclado físico de PC
+window.addEventListener("keydown", e => {
+  const mapKey = {
+    ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
+    Enter: "=", Backspace: "DEL", Escape: "MODE", Shift: "SHIFT", Tab: "ALPHA"
+  };
+  if (mapKey[e.key]) { e.preventDefault(); procesarTecla(mapKey[e.key]); }
+  else if (/^[0-9+\-*/().^,]$/.test(e.key)) { e.preventDefault(); procesarTecla(e.key); }
+  else if (e.key === "e" || e.key === "E") { e.preventDefault(); procesarTecla("EXP"); }
+});
+
+window.addEventListener("keyup", () => {
+  if (subPantalla === "DINO") { modalState.salto = false; modalState.agacha = false; }
+  if (subPantalla === "BREAKOUT") { modalState.arriba = false; modalState.abajo = false; modalState.reinicio = false; }
+});
+
+renderActual();
+</script>
+</body>
+</html>
