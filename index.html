@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Notas y Archivos</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --card: #1a1a1a;
+      --border: #2c2c2c;
+      --text: #c8c8c8;
+      --muted: #787878;
+      --accent: #9a9a9a;
+      --btn-bg: #2a2a2a;
+      --btn-hover: #363636;
+      --btn-primary: #333333;
+      --btn-danger: #262020;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    header {
+      background: #141414;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { font-size: 14px; margin: 0; letter-spacing: 0.4px; color: var(--muted); font-weight: 600; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .calc-link {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #202020;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .calc-link:hover {
+      background: var(--btn-hover);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #202020;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 11px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+      background: #202020;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 12px; margin: 0 0 10px 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="password"], input[type="file"], select, textarea {
+      width: 100%;
+      background: #131313;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #4a4a4a;
+    }
+    textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 100px; }
+    button.btn {
+      background: var(--btn-primary);
+      color: var(--text);
+      border: 1px solid #3f3f3f;
+      border-radius: 7px;
+      padding: 10px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button.btn:hover { background: var(--btn-hover); }
+    button.btn:active { opacity: 0.85; }
+    button.btn-green { background: #262626; border-color: #454545; }
+    button.btn-amber { background: #222222; border-color: #3d3d3d; }
+    button.btn-red { background: var(--btn-danger); border-color: #3a2e2e; color: #a89898; }
+    button.btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    button.btn-outline:hover { color: var(--text); background: #202020; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .thumb-card {
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+      position: relative;
+      text-align: center;
+    }
+    .thumb-card img {
+      width: 100%;
+      height: 85px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      margin-bottom: 4px;
+      filter: grayscale(35%) brightness(0.9);
+    }
+    .thumb-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .thumb-size {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .thumb-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(30, 30, 30, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      line-height: 18px;
+      padding: 0;
+    }
+    .status {
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #141414;
+      border-left: 2px solid #555555;
+      color: var(--muted);
+      margin-top: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .small-note { font-size: 11px; color: var(--muted); margin-top: -4px; margin-bottom: 10px; }
+    .live-box {
+      background: #131313;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: #b0b0b0;
+      min-height: 90px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-bottom: 8px;
+    }
+    .flags-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .flag-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #181818;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .flag-pill.unread {
+      border-color: #6a6a6a;
+      color: #e0e0e0;
+      background: #252525;
+    }
+    .prof-box {
+      background: #151515;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .prof-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>SYNC NOTES</h1>
+  <div class="header-actions">
+    <a href="calculadora_fx82ms_v2.html" class="calc-link">Calc ↗</a>
+    <span class="badge" id="apiBadge">0/10 APIs</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('tab-fotos', this)">1. Capturas</button>
+  <button class="tab-btn" onclick="switchTab('tab-buzon', this)">2. Mensajes</button>
+  <button class="tab-btn" onclick="switchTab('tab-datos', this)">3. Archivos</button>
+  <button class="tab-btn" onclick="switchTab('tab-calc', this)">4. Calc</button>
+</div>
+
+<div class="container">
+
+  <!-- ==================== PESTAÑA 1: IA & FOTOS ==================== -->
+  <div id="tab-fotos" class="panel active">
+    <div class="card">
+      <h2>Claves de Acceso (Hasta 10 - Rotacion Automatica)</h2>
+      <label>Pega hasta 10 API Keys (una por linea):</label>
+      <textarea id="geminiKeysPool" style="min-height: 76px;" placeholder="AQ.Ab8RN6...
+AQ.Ab8RN6..."></textarea>
+      <div class="row" style="margin-bottom: 10px;">
+        <button class="btn btn-outline" onclick="guardarKeysPool()">Guardar Claves</button>
+        <button class="btn btn-outline" onclick="toggleMostrarKeys()" id="btnVerKeys">Ocultar / Ver</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Motor</label>
+          <select id="geminiModel">
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Hydro)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Flash)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Lite)</option>
+          </select>
+        </div>
+        <div>
+          <label>Compresion</label>
+          <select id="imgQuality">
+            <option value="640|0.65">Media (640px)</option>
+            <option value="800|0.72">Alta (800px)</option>
+            <option value="480|0.55">Ligera (480px)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cargar Imagenes y Procesar</h2>
+      <div class="row" style="margin-bottom: 8px;">
+        <input type="file" id="fileInput" accept="image/*" multiple onchange="procesarImagenes(event)" style="margin-bottom:0;" />
+        <button class="btn btn-outline" style="flex:0 0 auto;" onclick="limpiarListaFotos()">Limpiar</button>
+      </div>
+      <div class="small-note" id="imgInfo">Selecciona de 1 a 5 imagenes.</div>
+
+      <div id="galleryGrid" class="gallery-grid"></div>
+
+      <div class="row">
+        <div>
+          <label>Perfil de Maestro (Reglas de Examen)</label>
+          <select id="selectMaestroActivo">
+            <option value="-1">Sin perfil (Estandar)</option>
+          </select>
+        </div>
+        <div>
+          <label>Notificar a Buzon IA (Ambos Sistemas)</label>
+          <select id="autoDestinoIA">
+            <option value="todas">Todas (C1/Calc1, C2/Calc2 y C3)</option>
+            <option value="c1">Solo C1 / Calc1</option>
+            <option value="c2">Solo C2 / Calc2</option>
+            <option value="c3">Solo C3 (+ Calc1/Calc2)</option>
+            <option value="ninguna">Solo ver aqui</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Extraccion Directa a Ranuras de /examen (Corta cada pregunta por separado):</label>
+      <div class="row" style="margin-bottom: 10px;">
+        <button class="btn btn-green" onclick="extraerPreguntasAExamen(false)">Extraer Preguntas -> /examen</button>
+        <button class="btn btn-green" onclick="extraerPreguntasAExamen(true)">Extraer Preguntas + Subir Fotos</button>
+      </div>
+
+      <label>Resolucion con Reglas del Maestro o Subida Manual de Fotos:</label>
+      <div class="row">
+        <button class="btn" onclick="resolverPasoAPasoConMaestro()">Resolver Paso a Paso (Con Maestro)</button>
+        <button class="btn btn-amber" onclick="subirTodasRanuras()">Solo Subir Fotos a Ranuras</button>
+      </div>
+      <div id="statusFoto" class="status" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Salida / Vista Previa</h2>
+      <textarea id="resultadoIAWeb" placeholder="Aqui veras las preguntas cortadas o la resolucion paso a paso..."></textarea>
+      <div class="row">
+        <button class="btn btn-outline" onclick="enviarBuzonIA('c1', document.getElementById('resultadoIAWeb').value)">Buzon C1 / Calc1</button>
+        <button class="btn btn-outline" onclick="enviarBuzonIA('c2', document.getElementById('resultadoIAWeb').value)">Buzon C2 / Calc2</button>
+        <button class="btn btn-outline" onclick="enviarBuzonIA('c3', document.getElementById('resultadoIAWeb').value)">Buzon C3</button>
+        <button class="btn btn-outline" onclick="enviarBuzonIA('todas', document.getElementById('resultadoIAWeb').value)">Buzon Todas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PESTAÑA 2: BUZON IA Y CHAT GRUPAL ==================== -->
+  <div id="tab-buzon" class="panel">
+
+    <!-- CANAL 1: BUZÓN DE RESPUESTAS IA (/buzonIA + /buzon/calc1 y calc2) -->
+    <div class="card">
+      <h2>1. Buzon de Respuestas IA (Doble Envio: /buzonIA + /buzon)</h2>
+      <label>Enviar texto o formulas a ambos sistemas de buzon:</label>
+      <textarea id="textoDirectoIA" style="min-height: 75px;" placeholder="Escribe una respuesta o formula para las calculadoras..."></textarea>
+      <div class="row" style="margin-bottom: 10px;">
+        <button class="btn btn-green" onclick="enviarBuzonIA('c1', document.getElementById('textoDirectoIA').value)">Enviar C1/Calc1</button>
+        <button class="btn btn-green" onclick="enviarBuzonIA('c2', document.getElementById('textoDirectoIA').value)">Enviar C2/Calc2</button>
+        <button class="btn btn-green" onclick="enviarBuzonIA('c3', document.getElementById('textoDirectoIA').value)">Enviar C3</button>
+        <button class="btn" onclick="enviarBuzonIA('todas', document.getElementById('textoDirectoIA').value)">Todas</button>
+      </div>
+
+      <div class="flags-bar" id="flagsBuzonIA">
+        <span class="flag-pill">C1: -</span>
+        <span class="flag-pill">C2: -</span>
+        <span class="flag-pill">C3: -</span>
+        <span class="flag-pill">Calc1: -</span>
+        <span class="flag-pill">Calc2: -</span>
+      </div>
+      <div class="live-box" id="viewBuzonIA">Pulsa "Actualizar Todo" para ver el historial de IA...</div>
+      <div class="row">
+        <button class="btn btn-outline" onclick="leerCanales()">Actualizar Todo</button>
+        <button class="btn btn-red" onclick="limpiarBuzonIA()">Vaciar Buzones</button>
+      </div>
+      <div id="statusBuzonIA" class="status" style="display:none;"></div>
+    </div>
+
+    <!-- CANAL 2: CHAT GRUPAL (/chat) -->
+    <div class="card">
+      <h2>2. Chat Grupal entre Calculadoras (/chat - CHAT!)</h2>
+      <label>Enviar mensaje al Chat Grupal (aparece como WEB:):</label>
+      <div class="row" style="margin-bottom: 8px;">
+        <input type="text" id="textoDirectoChat" placeholder="Escribe un mensaje para C1, C2 y C3..." style="margin-bottom:0;" onkeydown="if(event.key==='Enter') enviarMensajeChat('todas')" />
+      </div>
+      <div class="row" style="margin-bottom: 10px;">
+        <button class="btn btn-green" onclick="enviarMensajeChat('c1')">Avisar C1</button>
+        <button class="btn btn-green" onclick="enviarMensajeChat('c2')">Avisar C2</button>
+        <button class="btn btn-green" onclick="enviarMensajeChat('c3')">Avisar C3</button>
+        <button class="btn" onclick="enviarMensajeChat('todas')">Enviar a Todas</button>
+      </div>
+
+      <div class="flags-bar" id="flagsChat">
+        <span class="flag-pill">C1: -</span>
+        <span class="flag-pill">C2: -</span>
+        <span class="flag-pill">C3: -</span>
+      </div>
+      <div class="live-box" id="viewChatGrupo">Pulsa "Actualizar Todo" para ver el chat grupal...</div>
+      <div class="row">
+        <button class="btn btn-outline" onclick="leerCanales()">Actualizar Todo</button>
+        <button class="btn btn-red" onclick="limpiarChatGrupo()">Vaciar Chat</button>
+      </div>
+      <div id="statusChat" class="status" style="display:none;"></div>
+    </div>
+
+  </div>
+
+  <!-- ==================== PESTAÑA 3: NUBE / DATOS ==================== -->
+  <div id="tab-datos" class="panel">
+    <div class="card">
+      <h2>Editor de Secciones en Firebase</h2>
+      <label>Selecciona Seccion</label>
+      <div class="row">
+        <select id="seccionFirebase" onchange="cambiarVistaSeccion()">
+          <option value="/prompts">Prompts por Maestro (/prompts)</option>
+          <option value="/examen">Examen en Vivo (/examen)</option>
+          <option value="/apuntes">Apuntes (/apuntes)</option>
+          <option value="/problemas">Problemas (/problemas)</option>
+          <option value="/diccionario">Diccionario (/diccionario)</option>
+        </select>
+        <button class="btn btn-outline" style="flex:0 0 auto;" onclick="cargarSeccionFirebase()">Recargar</button>
+      </div>
+
+      <!-- VISTA ESPECIAL SEPARADA PARA MAESTROS (/prompts) -->
+      <div id="editorMaestrosUI">
+        <div class="small-note">Configura cada maestro por separado. Se sincroniza con la calculadora y con el selector de la Pestana 1.</div>
+
+        <div class="prof-box">
+          <div class="prof-header">Maestro 1</div>
+          <input type="text" id="profNom0" placeholder="Nombre del Maestro o Materia (ej: Juan M Perez - Integral)" />
+          <textarea id="profReg0" style="min-height: 65px; margin-bottom:0;" placeholder="Pega aqui las instrucciones/reglas obligatorias de este maestro..."></textarea>
+        </div>
+
+        <div class="prof-box">
+          <div class="prof-header">Maestro 2</div>
+          <input type="text" id="profNom1" placeholder="Nombre del Maestro o Materia" />
+          <textarea id="profReg1" style="min-height: 65px; margin-bottom:0;" placeholder="Pega aqui las instrucciones/reglas obligatorias de este maestro..."></textarea>
+        </div>
+
+        <div class="prof-box">
+          <div class="prof-header">Maestro 3</div>
+          <input type="text" id="profNom2" placeholder="Nombre del Maestro o Materia" />
+          <textarea id="profReg2" style="min-height: 65px; margin-bottom:0;" placeholder="Pega aqui las instrucciones/reglas obligatorias de este maestro..."></textarea>
+        </div>
+
+        <div class="prof-box">
+          <div class="prof-header">Maestro 4</div>
+          <input type="text" id="profNom3" placeholder="Nombre del Maestro o Materia" />
+          <textarea id="profReg3" style="min-height: 65px; margin-bottom:0;" placeholder="Pega aqui las instrucciones/reglas obligatorias de este maestro..."></textarea>
+        </div>
+      </div>
+
+      <!-- VISTA TEXTO ESTANDAR PARA /examen, /apuntes, /problemas, /diccionario -->
+      <div id="editorTextoUI" style="display:none;">
+        <div class="small-note" id="ayudaSeccion">Cada linea corresponde a una ranura individual.</div>
+        <textarea id="contenidoSeccion" style="min-height: 220px;" placeholder="Cargando..."></textarea>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-green" onclick="guardarSeccionFirebase()">Guardar Cambios en Firebase</button>
+      </div>
+      <div id="statusDatos" class="status" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PESTAÑA 4: EMULADOR CALCULADORA ==================== -->
+  <div id="tab-calc" class="panel">
+    <div class="card" style="padding: 8px; text-align: center;">
+      <div class="row" style="margin-bottom: 8px; align-items: center;">
+        <span class="small-note" style="margin: 0; text-align: left;">
+          Pulsa <b>ON</b> para encender · Clave: <b>33EXPEXP=</b>
+        </span>
+        <a href="calculadora_fx82ms_v2.html" target="_blank" class="btn btn-outline" style="flex: 0 0 auto; text-decoration: none; padding: 6px 10px;">
+          Pantalla completa ↗
+        </a>
+      </div>
+      <iframe 
+        src="calculadora_fx82ms_v2.html" 
+        style="width: 100%; height: 640px; border: none; border-radius: 10px; background: #121212;"
+        title="Emulador Casio fx-82MS">
+      </iframe>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const FIREBASE_URL = "https://calculadora-de6c1-default-rtdb.firebaseio.com";
+  let listaImagenes = [];
+  let indiceApiActual = 0;
+  let keysOcultas = false;
+  let maestrosCargados = [];
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    const savedPool = localStorage.getItem("gemini_api_pool");
+    if (savedPool) {
+      document.getElementById("geminiKeysPool").value = savedPool;
+    } else {
+      const singleOld = localStorage.getItem("gemini_api_key");
+      if (singleOld) document.getElementById("geminiKeysPool").value = singleOld;
+    }
+    actualizarContadorApis();
+    await cargarPromptsMaestros();
+    cambiarVistaSeccion();
+  });
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btn.classList.add("active");
+    if (tabId === "tab-buzon") leerCanales();
+  }
+
+  function obtenerListaApis() {
+    const raw = document.getElementById("geminiKeysPool").value;
+    return raw
+      .split(/[\n,;]+/)
+      .map(k => k.trim())
+      .filter(k => k.length > 10)
+      .slice(0, 10);
+  }
+
+  function actualizarContadorApis() {
+    const apis = obtenerListaApis();
+    document.getElementById("apiBadge").textContent = `${apis.length}/10 APIs`;
+    return apis;
+  }
+
+  function guardarKeysPool() {
+    const apis = actualizarContadorApis();
+    localStorage.setItem("gemini_api_pool", apis.join("\n"));
+    document.getElementById("geminiKeysPool").value = apis.join("\n");
+    indiceApiActual = 0;
+    mostrarStatus("statusFoto", `Guardadas ${apis.length} clave(s) localmente.`);
+  }
+
+  function toggleMostrarKeys() {
+    const area = document.getElementById("geminiKeysPool");
+    keysOcultas = !keysOcultas;
+    area.style.webkitTextSecurity = keysOcultas ? "disc" : "none";
+  }
+
+  function mostrarStatus(id, msg) {
+    const el = document.getElementById(id);
+    el.style.display = "block";
+    el.textContent = msg;
+  }
+
+  function limpiarParaCalc(txt) {
+    return txt
+      .replace(/á/g, "a").replace(/é/g, "e").replace(/í/g, "i").replace(/ó/g, "o").replace(/ú/g, "u")
+      .replace(/Á/g, "A").replace(/É/g, "E").replace(/Í/g, "I").replace(/Ó/g, "O").replace(/Ú/g, "U")
+      .replace(/ñ/g, "n").replace(/Ñ/g, "N")
+      .replace(/\*\*/g, "")
+      .replace(/\$/g, "")
+      .trim();
+  }
+
+  // ==========================================
+  // GESTIÓN DE PROMPTS POR MAESTRO
+  // ==========================================
+  async function cargarPromptsMaestros() {
+    try {
+      const res = await fetch(`${FIREBASE_URL}/prompts.json`);
+      const data = await res.json();
+      const raw = data ? String(data) : "";
+      const lineas = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+
+      maestrosCargados = [];
+      for (let i = 0; i < 4; i++) {
+        let nom = "";
+        let reg = "";
+        if (lineas[i]) {
+          const sep = lineas[i].indexOf("|");
+          if (sep !== -1) {
+            nom = lineas[i].substring(0, sep).trim();
+            reg = lineas[i].substring(sep + 1).trim();
+          } else {
+            nom = `Maestro ${i + 1}`;
+            reg = lineas[i];
+          }
+        }
+        document.getElementById(`profNom${i}`).value = nom;
+        document.getElementById(`profReg${i}`).value = reg;
+        if (nom || reg) {
+          maestrosCargados.push({ idx: i, nombre: nom || `Maestro ${i + 1}`, reglas: reg });
+        }
+      }
+      actualizarSelectorMaestros();
+    } catch (err) {
+      console.error("Error cargando prompts:", err);
+    }
+  }
+
+  function actualizarSelectorMaestros() {
+    const sel = document.getElementById("selectMaestroActivo");
+    const prevVal = sel.value;
+    sel.innerHTML = `<option value="-1">Sin perfil (Resolucion estandar)</option>`;
+    maestrosCargados.forEach((m) => {
+      const opt = document.createElement("option");
+      opt.value = String(m.idx);
+      opt.textContent = m.nombre;
+      sel.appendChild(opt);
+    });
+    if ([...sel.options].some(o => o.value === prevVal)) {
+      sel.value = prevVal;
+    }
+  }
+
+  function obtenerReglasMaestroSeleccionado() {
+    const val = parseInt(document.getElementById("selectMaestroActivo").value, 10);
+    if (isNaN(val) || val < 0) return "";
+    const encontrado = maestrosCargados.find(m => m.idx === val);
+    return encontrado ? encontrado.reglas : "";
+  }
+
+  // ==========================================
+  // COMPRESIÓN MÚLTIPLE DE HASTA 5 IMÁGENES
+  // ==========================================
+  function comprimirArchivo(file, maxW, quality) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          const base64 = dataUrl.split(",")[1];
+          const kb = Math.round((base64.length * 3) / 4096);
+          resolve({ dataUrl, base64, kb, w, h });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function procesarImagenes(event) {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+
+    const [maxW, quality] = document.getElementById("imgQuality").value.split("|").map(Number);
+    const disponibles = 5 - listaImagenes.length;
+    if (disponibles <= 0) {
+      mostrarStatus("statusFoto", "Limite de 5 imagenes alcanzado.");
+      return;
+    }
+
+    const aProcesar = files.slice(0, disponibles);
+    mostrarStatus("statusFoto", `Comprimiendo ${aProcesar.length} archivo(s)...`);
+
+    for (const f of aProcesar) {
+      const item = await comprimirArchivo(f, maxW, quality);
+      listaImagenes.push(item);
+    }
+
+    event.target.value = "";
+    renderizarGaleria();
+    mostrarStatus("statusFoto", `${listaImagenes.length} archivo(s) listos.`);
+  }
+
+  function renderizarGaleria() {
+    const grid = document.getElementById("galleryGrid");
+    grid.innerHTML = "";
+    listaImagenes.forEach((img, idx) => {
+      const div = document.createElement("div");
+      div.className = "thumb-card";
+      div.innerHTML = `
+        <button class="thumb-del" onclick="eliminarFoto(${idx})" title="Quitar">X</button>
+        <img src="${img.dataUrl}" alt="Img ${idx + 1}" />
+        <div class="thumb-tag">Img ${idx + 1} (Slot ${idx + 1})</div>
+        <div class="thumb-size">${img.w}x${img.h} (${img.kb} KB)</div>
+      `;
+      grid.appendChild(div);
+    });
+    document.getElementById("imgInfo").textContent = listaImagenes.length > 0
+      ? `Cola: ${listaImagenes.length}/5 imagen(es).`
+      : "Selecciona de 1 a 5 imagenes.";
+  }
+
+  function eliminarFoto(idx) {
+    listaImagenes.splice(idx, 1);
+    renderizarGaleria();
+  }
+
+  function limpiarListaFotos() {
+    listaImagenes = [];
+    renderizarGaleria();
+    document.getElementById("statusFoto").style.display = "none";
+  }
+
+  async function subirTodasRanuras() {
+    if (listaImagenes.length === 0) {
+      mostrarStatus("statusFoto", "Selecciona al menos 1 imagen.");
+      return false;
+    }
+    try {
+      for (let i = 0; i < listaImagenes.length; i++) {
+        const slotNum = i + 1;
+        mostrarStatus("statusFoto", `Subiendo foto ${slotNum}/${listaImagenes.length} a /fotos/slot${slotNum}...`);
+        const res = await fetch(`${FIREBASE_URL}/fotos/slot${slotNum}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(listaImagenes[i].base64)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      }
+      mostrarStatus("statusFoto", `Subidas ${listaImagenes.length} imagenes (Ranura 1..${listaImagenes.length}).`);
+      return true;
+    } catch (err) {
+      mostrarStatus("statusFoto", "Error subiendo fotos: " + err.message);
+      return false;
+    }
+  }
+
+  // ==========================================
+  // LLAMADA A GEMINI CON ROTACIÓN DE HASTA 10 APIS
+  // ==========================================
+  async function llamarGeminiConRotacion(base64Img, instruccion, modeloInicial, apis, numFoto, totalFotos) {
+    let modeloActual = modeloInicial;
+    const nivelThink = (modeloActual === "gemini-3.5-flash-lite") ? "MINIMAL" : "LOW";
+
+    for (let intento = 0; intento < apis.length; intento++) {
+      const idxProbar = (indiceApiActual + intento) % apis.length;
+      const apiKey = apis[idxProbar];
+
+      mostrarStatus(
+        "statusFoto",
+        `[${numFoto}/${totalFotos}] Procesando con clave #${idxProbar + 1} (${modeloActual})...`
+      );
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modeloActual}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { inline_data: { mime_type: "image/jpeg", data: base64Img } },
+                { text: instruccion }
+              ]
+            }],
+            generationConfig: {
+              thinkingConfig: { thinkingLevel: nivelThink },
+              maxOutputTokens: 4096
+            }
+          })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          indiceApiActual = idxProbar;
+          const textoRaw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          return { ok: true, texto: limpiarParaCalc(textoRaw), apiUsada: idxProbar + 1 };
+        }
+
+        const errMsg = data.error?.message || `HTTP ${res.status}`;
+        mostrarStatus(
+          "statusFoto",
+          `[${numFoto}/${totalFotos}] Clave #${idxProbar + 1} fallo (${res.status}: ${errMsg}). Rotando...`
+        );
+        await new Promise(r => setTimeout(r, 350));
+
+      } catch (netErr) {
+        mostrarStatus(
+          "statusFoto",
+          `[${numFoto}/${totalFotos}] Error de red en clave #${idxProbar + 1}. Rotando...`
+        );
+        await new Promise(r => setTimeout(r, 350));
+      }
+    }
+
+    if (modeloActual !== "gemini-3.5-flash-lite") {
+      mostrarStatus("statusFoto", `[${numFoto}/${totalFotos}] Reintentando con gemini-3.5-flash-lite...`);
+      return await llamarGeminiConRotacion(base64Img, instruccion, "gemini-3.5-flash-lite", apis, numFoto, totalFotos);
+    }
+
+    return { ok: false, texto: "" };
+  }
+
+  // ==========================================
+  // EXTRAER PREGUNTAS CORTADAS A /examen (+ FOTOS OPCIONAL)
+  // ==========================================
+  async function extraerPreguntasAExamen(incluirSubidaFotos) {
+    const apis = actualizarContadorApis();
+    if (apis.length === 0) {
+      mostrarStatus("statusFoto", "Guarda al menos 1 clave primero.");
+      return;
+    }
+    if (listaImagenes.length === 0) {
+      mostrarStatus("statusFoto", "Selecciona de 1 a 5 imagenes primero.");
+      return;
+    }
+
+    const modelo = document.getElementById("geminiModel").value;
+    const destinoAuto = document.getElementById("autoDestinoIA").value;
+
+    if (incluirSubidaFotos) {
+      const okFotos = await subirTodasRanuras();
+      if (!okFotos) return;
+    }
+
+    const promptExtractor =
+      "Analiza la imagen (puede estar rotada vertical u horizontalmente). " +
+      "Extrae UNICAMENTE el enunciado matematico y la instruccion exacta de cada pregunta o ejercicio numerado. " +
+      "IGNORA por completo encabezados institucionales, nombres de alumno/profesor, fechas, calificaciones, puntajes y rubricas de evaluacion. " +
+      "NO resuelvas los problemas. " +
+      "FORMATO OBLIGATORIO: Escribe UNA SOLA PREGUNTA POR RENGLON (separadas por salto de linea), iniciando cada renglon con 'P1: ', 'P2: ', 'P3: ', etc. " +
+      "Usa texto plano sin LaTeX ni asteriscos (ejemplo: int_a^b f(x)dx, raiz(x), x^2). No agregues introduccion ni despedida.";
+
+    let todasLasPreguntas = [];
+    const areaRes = document.getElementById("resultadoIAWeb");
+    areaRes.value = "";
+
+    for (let i = 0; i < listaImagenes.length; i++) {
+      const resIA = await llamarGeminiConRotacion(
+        listaImagenes[i].base64,
+        promptExtractor,
+        modelo,
+        apis,
+        i + 1,
+        listaImagenes.length
+      );
+
+      if (resIA.ok && resIA.texto) {
+        const lineas = resIA.texto
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(l => l.length > 3);
+        todasLasPreguntas.push(...lineas);
+        areaRes.value = todasLasPreguntas.join("\n");
+      }
+    }
+
+    if (todasLasPreguntas.length === 0) {
+      mostrarStatus("statusFoto", "No se pudieron extraer preguntas de las imagenes.");
+      return;
+    }
+
+    const preguntasOrdenadas = todasLasPreguntas.map((linea, idx) => {
+      const sinPrefijo = linea.replace(/^(P\d+|Pregunta\s*\d+|\d+[\.\)])\s*:?\s*/i, "");
+      return `P${idx + 1}: ${sinPrefijo}`;
+    });
+
+    const textoFinalExamen = preguntasOrdenadas.join("\n");
+    areaRes.value = textoFinalExamen;
+
+    mostrarStatus("statusFoto", `Guardando ${preguntasOrdenadas.length} preguntas en /examen...`);
+    try {
+      const resFb = await fetch(`${FIREBASE_URL}/examen.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(textoFinalExamen)
+      });
+      if (!resFb.ok) throw new Error("HTTP " + resFb.status);
+
+      if (document.getElementById("seccionFirebase").value === "/examen") {
+        document.getElementById("contenidoSeccion").value = textoFinalExamen;
+      }
+
+      if (destinoAuto !== "ninguna") {
+        const aviso = incluirSubidaFotos
+          ? `WEB [EXAMEN]: ${preguntasOrdenadas.length} preguntas en seccion EXAMEN + ${listaImagenes.length} foto(s) en FOTOS.`
+          : `WEB [EXAMEN]: ${preguntasOrdenadas.length} preguntas cortadas en seccion EXAMEN.`;
+        await publicarEnAmbosSistemasSilencioso(destinoAuto, aviso, aviso);
+      }
+
+      mostrarStatus(
+        "statusFoto",
+        `Listo: ${preguntasOrdenadas.length} preguntas guardadas por separado en /examen` +
+        (incluirSubidaFotos ? ` + ${listaImagenes.length} foto(s) en ranuras` : "") +
+        (destinoAuto !== "ninguna" ? ` + Notificacion enviada a ambos sistemas (${destinoAuto.toUpperCase()}).` : ".")
+      );
+    } catch (err) {
+      mostrarStatus("statusFoto", "Error guardando en /examen: " + err.message);
+    }
+  }
+
+  // ==========================================
+  // RESOLVER PASO A PASO USANDO EL PROMPT DEL MAESTRO
+  // ==========================================
+  async function resolverPasoAPasoConMaestro() {
+    const apis = actualizarContadorApis();
+    if (apis.length === 0) {
+      mostrarStatus("statusFoto", "Guarda al menos 1 clave primero.");
+      return;
+    }
+    if (listaImagenes.length === 0) {
+      mostrarStatus("statusFoto", "Selecciona de 1 a 5 imagenes primero.");
+      return;
+    }
+
+    const modelo = document.getElementById("geminiModel").value;
+    const destinoAuto = document.getElementById("autoDestinoIA").value;
+    const reglasMaestro = obtenerReglasMaestroSeleccionado();
+
+    let instruccionBase =
+      "Analiza la imagen (puede estar rotada). Ignora encabezados y rubricas, resuelve cada problema numerado de la imagen. " +
+      "FORMATO OBLIGATORIO PARA PANTALLA PEQUENA: " +
+      "1) Usa texto plano sin LaTeX ni asteriscos (raiz(x), x^2, int_a^b). " +
+      "2) Pon cada paso matematico en un RENGLON NUEVO (usa saltos de linea reales entre cada ecuacion y entre cada problema, nunca pegues todo en un solo parrafo). " +
+      "3) Separa cada problema con '--- PROBLEMA N ---'. ";
+
+    if (reglasMaestro) {
+      instruccionBase += `\nREGLAS OBLIGATORIAS DEL PROFESOR PARA ESTE EXAMEN:\n${reglasMaestro}`;
+    } else {
+      instruccionBase += "\nResuelve paso a paso de forma clara, ordenada y directa.";
+    }
+
+    const areaRes = document.getElementById("resultadoIAWeb");
+    areaRes.value = "";
+    let acumulado = "";
+
+    for (let i = 0; i < listaImagenes.length; i++) {
+      const numFoto = i + 1;
+      const resIA = await llamarGeminiConRotacion(
+        listaImagenes[i].base64,
+        instruccionBase,
+        modelo,
+        apis,
+        numFoto,
+        listaImagenes.length
+      );
+
+      if (!resIA.ok) {
+        mostrarStatus("statusFoto", `Error en imagen ${numFoto}: se agotaron las claves.`);
+        continue;
+      }
+
+      const bloque = (listaImagenes.length > 1)
+        ? `[HOJA ${numFoto}]\n${resIA.texto}`
+        : resIA.texto;
+
+      acumulado = acumulado ? `${acumulado}\n\n${bloque}` : bloque;
+      areaRes.value = acumulado;
+
+      if (destinoAuto !== "ninguna") {
+        mostrarStatus("statusFoto", `[${numFoto}/${listaImagenes.length} listo] Enviando a ambos sistemas (${destinoAuto.toUpperCase()})...`);
+        await publicarEnAmbosSistemasSilencioso(destinoAuto, `WEB [IA]:\n${bloque}`, acumulado);
+      }
+    }
+
+    mostrarStatus(
+      "statusFoto",
+      `Resolucion completada (${listaImagenes.length} imagen(es))` +
+      (destinoAuto !== "ninguna" ? ` -> enviado a ambos sistemas (${destinoAuto.toUpperCase()}).` : ".")
+    );
+  }
+
+  // ==========================================
+  // ENVÍO SIMULTÁNEO A AMBOS SISTEMAS:
+  // 1) /buzonIA (C1, C2, C3 - Historial + Banderas)
+  // 2) /buzon/calc1 y /buzon/calc2 (Sistema Serie / Individual)
+  // ==========================================
+  async function publicarEnAmbosSistemasSilencioso(destino, mensajeParaBuzonIA, textoParaCalcSerie) {
+    // --- SISTEMA 1: /buzonIA ---
+    let historialActual = "";
+    try {
+      const resGet = await fetch(`${FIREBASE_URL}/buzonIA/historial.json`);
+      const data = await resGet.json();
+      if (data) historialActual = String(data);
+    } catch (e) {}
+
+    let nuevoHistorial = historialActual
+      ? `${historialActual}\n----------\n${mensajeParaBuzonIA}`
+      : mensajeParaBuzonIA;
+
+    if (nuevoHistorial.length > 4500) {
+      nuevoHistorial = nuevoHistorial.slice(nuevoHistorial.length - 4000);
+    }
+
+    const operaciones = [
+      fetch(`${FIREBASE_URL}/buzonIA/historial.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nuevoHistorial)
+      })
+    ];
+
+    // Banderas /buzonIA (nuevo1, nuevo2, nuevo3)
+    if (destino === "c1" || destino === "todas") {
+      operaciones.push(fetch(`${FIREBASE_URL}/buzonIA/nuevo1.json`, { method: "PUT", body: JSON.stringify(1) }));
+    }
+    if (destino === "c2" || destino === "todas") {
+      operaciones.push(fetch(`${FIREBASE_URL}/buzonIA/nuevo2.json`, { method: "PUT", body: JSON.stringify(1) }));
+    }
+    if (destino === "c3" || destino === "todas") {
+      operaciones.push(fetch(`${FIREBASE_URL}/buzonIA/nuevo3.json`, { method: "PUT", body: JSON.stringify(1) }));
+    }
+
+    // --- SISTEMA 2: /buzon/calc1 y /buzon/calc2 ---
+    const targetsSerie = [];
+    if (destino === "c1") {
+      targetsSerie.push("calc1");
+    } else if (destino === "c2") {
+      targetsSerie.push("calc2");
+    } else {
+      targetsSerie.push("calc1", "calc2");
+    }
+
+    for (const t of targetsSerie) {
+      operaciones.push(
+        fetch(`${FIREBASE_URL}/buzon/${t}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto: textoParaCalcSerie, nuevo: 1 })
+        })
+      );
+    }
+
+    await Promise.all(operaciones);
+  }
+
+  async function enviarBuzonIA(destino, textoRaw) {
+    const limpio = limpiarParaCalc(textoRaw);
+    if (!limpio) {
+      mostrarStatus("statusBuzonIA", "Texto vacio.");
+      mostrarStatus("statusFoto", "Texto vacio.");
+      return;
+    }
+
+    try {
+      await publicarEnAmbosSistemasSilencioso(destino, `WEB [IA]: ${limpio}`, limpio);
+      const msgOk = `Enviado a ambos sistemas (${destino.toUpperCase()} - ${limpio.length} chars).`;
+      mostrarStatus("statusBuzonIA", msgOk);
+      mostrarStatus("statusFoto", msgOk);
+      if (document.getElementById("textoDirectoIA").value === textoRaw) {
+        document.getElementById("textoDirectoIA").value = "";
+      }
+      leerCanales();
+    } catch (err) {
+      mostrarStatus("statusBuzonIA", "Error: " + err.message);
+      mostrarStatus("statusFoto", "Error: " + err.message);
+    }
+  }
+
+  async function limpiarBuzonIA() {
+    try {
+      await Promise.all([
+        fetch(`${FIREBASE_URL}/buzonIA.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ historial: "", nuevo1: 0, nuevo2: 0, nuevo3: 0 })
+        }),
+        fetch(`${FIREBASE_URL}/buzon/calc1.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto: "", nuevo: 0 })
+        }),
+        fetch(`${FIREBASE_URL}/buzon/calc2.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto: "", nuevo: 0 })
+        })
+      ]);
+      mostrarStatus("statusBuzonIA", "Ambos buzones vaciados (/buzonIA y /buzon).");
+      leerCanales();
+    } catch (err) {
+      mostrarStatus("statusBuzonIA", "Error: " + err.message);
+    }
+  }
+
+  // ==========================================
+  // CANAL 2: CHAT GRUPAL (/chat)
+  // ==========================================
+  async function enviarMensajeChat(destino) {
+    const input = document.getElementById("textoDirectoChat");
+    const limpio = limpiarParaCalc(input.value);
+    if (!limpio) {
+      mostrarStatus("statusChat", "Escribe un mensaje primero.");
+      return;
+    }
+
+    try {
+      let historialActual = "";
+      try {
+        const resGet = await fetch(`${FIREBASE_URL}/chat/historial.json`);
+        const data = await resGet.json();
+        if (data) historialActual = String(data);
+      } catch (e) {}
+
+      let nuevoHistorial = historialActual
+        ? `${historialActual}\nWEB: ${limpio}`
+        : `WEB: ${limpio}`;
+
+      if (nuevoHistorial.length > 3500) {
+        nuevoHistorial = nuevoHistorial.slice(nuevoHistorial.length - 3000);
+      }
+
+      await fetch(`${FIREBASE_URL}/chat/historial.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nuevoHistorial)
+      });
+
+      const activaciones = [];
+      if (destino === "c1" || destino === "todas") {
+        activaciones.push(fetch(`${FIREBASE_URL}/chat/nuevo1.json`, { method: "PUT", body: JSON.stringify(1) }));
+      }
+      if (destino === "c2" || destino === "todas") {
+        activaciones.push(fetch(`${FIREBASE_URL}/chat/nuevo2.json`, { method: "PUT", body: JSON.stringify(1) }));
+      }
+      if (destino === "c3" || destino === "todas") {
+        activaciones.push(fetch(`${FIREBASE_URL}/chat/nuevo3.json`, { method: "PUT", body: JSON.stringify(1) }));
+      }
+      await Promise.all(activaciones);
+
+      input.value = "";
+      mostrarStatus("statusChat", `Mensaje enviado al chat (${destino.toUpperCase()}).`);
+      leerCanales();
+    } catch (err) {
+      mostrarStatus("statusChat", "Error: " + err.message);
+    }
+  }
+
+  async function limpiarChatGrupo() {
+    try {
+      await fetch(`${FIREBASE_URL}/chat.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ historial: "", nuevo1: 0, nuevo2: 0, nuevo3: 0 })
+      });
+      mostrarStatus("statusChat", "Chat grupal vaciado.");
+      leerCanales();
+    } catch (err) {
+      mostrarStatus("statusChat", "Error: " + err.message);
+    }
+  }
+
+  // ==========================================
+  // LEER ESTADO DE AMBOS SISTEMAS (/buzonIA, /buzon y /chat)
+  // ==========================================
+  function renderFlagsBar(containerId, obj, calc1Data = null, calc2Data = null) {
+    const el = document.getElementById(containerId);
+    const n1 = obj?.nuevo1 === 1;
+    const n2 = obj?.nuevo2 === 1;
+    const n3 = obj?.nuevo3 === 1;
+
+    let extraCalcHtml = "";
+    if (calc1Data !== null || calc2Data !== null) {
+      const c1Unread = calc1Data?.nuevo === 1;
+      const c2Unread = calc2Data?.nuevo === 1;
+      extraCalcHtml = `
+        <span class="flag-pill ${c1Unread ? "unread" : ""}">Calc1: ${c1Unread ? "SIN LEER" : "LEIDO"}</span>
+        <span class="flag-pill ${c2Unread ? "unread" : ""}">Calc2: ${c2Unread ? "SIN LEER" : "LEIDO"}</span>
+      `;
+    }
+
+    el.innerHTML = `
+      <span class="flag-pill ${n1 ? "unread" : ""}">C1: ${n1 ? "SIN LEER" : "LEIDO"}</span>
+      <span class="flag-pill ${n2 ? "unread" : ""}">C2: ${n2 ? "SIN LEER" : "LEIDO"}</span>
+      <span class="flag-pill ${n3 ? "unread" : ""}">C3: ${n3 ? "SIN LEER" : "LEIDO"}</span>
+      ${extraCalcHtml}
+    `;
+  }
+
+  async function leerCanales() {
+    try {
+      const [iaData, chatData, c1Data, c2Data] = await Promise.all([
+        fetch(`${FIREBASE_URL}/buzonIA.json`).then(r => r.json()),
+        fetch(`${FIREBASE_URL}/chat.json`).then(r => r.json()),
+        fetch(`${FIREBASE_URL}/buzon/calc1.json`).then(r => r.json()),
+        fetch(`${FIREBASE_URL}/buzon/calc2.json`).then(r => r.json())
+      ]);
+
+      renderFlagsBar("flagsBuzonIA", iaData, c1Data, c2Data);
+      document.getElementById("viewBuzonIA").textContent =
+        iaData && iaData.historial ? iaData.historial : "(Buzon IA vacio)";
+
+      renderFlagsBar("flagsChat", chatData);
+      document.getElementById("viewChatGrupo").textContent =
+        chatData && chatData.historial ? chatData.historial : "(Chat grupal vacio)";
+    } catch (err) {
+      document.getElementById("viewBuzonIA").textContent = "Error: " + err.message;
+      document.getElementById("viewChatGrupo").textContent = "Error: " + err.message;
+    }
+  }
+
+  // ==========================================
+  // EDITOR DE SECCIONES (/prompts, /examen, /apuntes, etc.)
+  // ==========================================
+  function cambiarVistaSeccion() {
+    const ruta = document.getElementById("seccionFirebase").value;
+    const uiMaestros = document.getElementById("editorMaestrosUI");
+    const uiTexto = document.getElementById("editorTextoUI");
+
+    if (ruta === "/prompts") {
+      uiMaestros.style.display = "block";
+      uiTexto.style.display = "none";
+      cargarPromptsMaestros();
+    } else {
+      uiMaestros.style.display = "none";
+      uiTexto.style.display = "block";
+      cargarSeccionFirebase();
+    }
+  }
+
+  async function cargarSeccionFirebase() {
+    const ruta = document.getElementById("seccionFirebase").value;
+    if (ruta === "/prompts") {
+      await cargarPromptsMaestros();
+      mostrarStatus("statusDatos", "Perfiles de maestros recargados.");
+      return;
+    }
+
+    const ayuda = document.getElementById("ayudaSeccion");
+    if (ruta === "/examen") ayuda.textContent = "Preguntas cortadas del examen actual (1 pregunta por renglon).";
+    else if (ruta === "/apuntes") ayuda.textContent = "Usa 'HOJA 1', 'HOJA 2' en lineas solas para paginar.";
+    else if (ruta === "/problemas") ayuda.textContent = "Escribe 1 problema por linea (max 40).";
+    else if (ruta === "/diccionario") ayuda.textContent = "Escribe 1 descripcion por linea en el orden de los problemas.";
+
+    const area = document.getElementById("contenidoSeccion");
+    area.value = "Cargando...";
+    try {
+      const res = await fetch(`${FIREBASE_URL}${ruta}.json`);
+      const data = await res.json();
+      area.value = data ? String(data) : "";
+    } catch (err) {
+      area.value = "";
+      mostrarStatus("statusDatos", "Error: " + err.message);
+    }
+  }
+
+  async function guardarSeccionFirebase() {
+    const ruta = document.getElementById("seccionFirebase").value;
+
+    if (ruta === "/prompts") {
+      const lineas = [];
+      maestrosCargados = [];
+      for (let i = 0; i < 4; i++) {
+        const nom = limpiarParaCalc(document.getElementById(`profNom${i}`).value).replace(/\|/g, "-");
+        const reg = limpiarParaCalc(document.getElementById(`profReg${i}`).value).replace(/\r?\n+/g, " ");
+        if (nom || reg) {
+          const nombreFinal = nom || `Maestro ${i + 1}`;
+          lineas.push(`${nombreFinal} | ${reg}`);
+          maestrosCargados.push({ idx: i, nombre: nombreFinal, reglas: reg });
+        }
+      }
+      const payload = lineas.join("\n");
+      mostrarStatus("statusDatos", "Guardando perfiles de maestros...");
+      try {
+        const res = await fetch(`${FIREBASE_URL}/prompts.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        actualizarSelectorMaestros();
+        mostrarStatus("statusDatos", `Guardados ${lineas.length} perfil(es) de maestro en /prompts.`);
+      } catch (err) {
+        mostrarStatus("statusDatos", "Error: " + err.message);
+      }
+      return;
+    }
+
+    const texto = document.getElementById("contenidoSeccion").value;
+    mostrarStatus("statusDatos", `Guardando ${ruta}...`);
+    try {
+      const res = await fetch(`${FIREBASE_URL}${ruta}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(texto)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      mostrarStatus("statusDatos", `Guardado en ${ruta}.`);
+    } catch (err) {
+      mostrarStatus("statusDatos", "Error: " + err.message);
+    }
+  }
+</script>
+</body>
+</html>
