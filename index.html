@@ -799,9 +799,9 @@ AIzaSy..."></textarea>
       }
     }
 
-    if (modeloActual !== "gemini-2.5-flash-lite") {
-      mostrarStatus("statusFoto", `[${numFoto}/${totalFotos}] Reintentando con gemini-2.5-flash-lite...`);
-      return await llamarGeminiConRotacion(base64Img, instruccion, "gemini-2.5-flash-lite", apis, numFoto, totalFotos);
+    if (modeloActual !== "gemini-3.5-flash-lite") {
+      mostrarStatus("statusFoto", `[${numFoto}/${totalFotos}] Reintentando con gemini-3.5-flash-lite...`);
+      return await llamarGeminiConRotacion(base64Img, instruccion, "gemini-3.5-flash-lite", apis, numFoto, totalFotos);
     }
 
     return { ok: false, texto: "" };
