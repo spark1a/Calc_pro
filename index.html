@@ -214,6 +214,7 @@
       gap: 6px;
       margin-bottom: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .flag-pill {
       font-size: 11px;
@@ -241,6 +242,15 @@
       color: var(--accent);
       margin-bottom: 6px;
       text-transform: uppercase;
+    }
+    .auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      margin-left: auto;
     }
   </style>
 </head>
@@ -271,7 +281,8 @@
       <textarea id="geminiKeysPool" style="min-height: 76px;" placeholder="AIzaSy...
 AIzaSy..."></textarea>
       <div class="row" style="margin-bottom: 10px;">
-        <button class="btn btn-outline" onclick="guardarKeysPool()">Guardar Claves</button>
+        <button class="btn btn-green" onclick="guardarKeysPool(true)">Guardar y Sincronizar Nube</button>
+        <button class="btn btn-outline" onclick="guardarKeysPool(false)">Solo Local</button>
         <button class="btn btn-outline" onclick="toggleMostrarKeys()" id="btnVerKeys">Ocultar / Ver</button>
       </div>
 
@@ -350,7 +361,7 @@ AIzaSy..."></textarea>
     </div>
   </div>
 
-  <!-- ==================== PESTAÑA 2: BUZON IA Y CHAT GRUPAL ==================== -->
+  <!-- ==================== PESTAÑA 2: BUZON IA, CHAT Y MONITOR TERMUX ==================== -->
   <div id="tab-buzon" class="panel">
 
     <!-- CANAL 1: BUZÓN DE RESPUESTAS IA (/buzonIA) -->
@@ -405,6 +416,27 @@ AIzaSy..."></textarea>
       <div id="statusChat" class="status" style="display:none;"></div>
     </div>
 
+    <!-- CANAL 3: MONITOR / HISTORIAL DE TERMUX (/colaIA + /historialTermux) -->
+    <div class="card">
+      <h2>3. Monitor Termux (/colaIA + /historialTermux)</h2>
+      <div class="flags-bar" id="flagsColaTermux">
+        <span class="flag-pill">C1: -</span>
+        <span class="flag-pill">C2: -</span>
+        <span class="flag-pill">C3: -</span>
+        <label class="auto-toggle">
+          <input type="checkbox" id="chkAutoTermux" onchange="toggleAutoMonitorTermux()" />
+          Auto-refresco (5s)
+        </label>
+      </div>
+      <div class="live-box" id="viewMonitorTermux" style="max-height: 320px;">Pulsa "Actualizar Todo" para ver las consultas procesadas por Termux...</div>
+      <div class="row">
+        <button class="btn btn-outline" onclick="leerCanales()">Actualizar Todo</button>
+        <button class="btn btn-outline" onclick="copiarUltimoTermuxABuzon()">Reenviar Ultima al Buzon IA</button>
+        <button class="btn btn-red" onclick="limpiarHistorialTermux()">Vaciar Historial</button>
+      </div>
+      <div id="statusTermux" class="status" style="display:none;"></div>
+    </div>
+
   </div>
 
   <!-- ==================== PESTAÑA 3: NUBE / DATOS ==================== -->
@@ -420,6 +452,7 @@ AIzaSy..."></textarea>
           <option value="/problemas">Problemas (/problemas)</option>
           <option value="/diccionario">Diccionario (/diccionario)</option>
           <option value="/fotos">Fotos en Nube Base64 (/fotos)</option>
+          <option value="/apis">Claves API en Nube (/apis)</option>
         </select>
         <button class="btn btn-outline" style="flex:0 0 auto;" onclick="cargarSeccionFirebase()">Recargar</button>
       </div>
@@ -453,7 +486,7 @@ AIzaSy..."></textarea>
         </div>
       </div>
 
-      <!-- VISTA TEXTO ESTANDAR PARA /examen, /apuntes, /problemas, /diccionario, /fotos -->
+      <!-- VISTA TEXTO ESTANDAR PARA /examen, /apuntes, /problemas, /diccionario, /fotos, /apis -->
       <div id="editorTextoUI" style="display:none;">
         <div class="small-note" id="ayudaSeccion">Cada linea corresponde a una ranura individual.</div>
         <textarea id="contenidoSeccion" style="min-height: 220px;" placeholder="Cargando..."></textarea>
@@ -493,6 +526,8 @@ AIzaSy..."></textarea>
   let indiceApiActual = 0;
   let keysOcultas = false;
   let maestrosCargados = [];
+  let timerMonitorTermux = null;
+  let ultimaRespuestaTermuxCache = "";
 
   window.addEventListener("DOMContentLoaded", async () => {
     const savedPool = localStorage.getItem("gemini_api_pool");
@@ -530,12 +565,29 @@ AIzaSy..."></textarea>
     return apis;
   }
 
-  function guardarKeysPool() {
+  async function guardarKeysPool(subirANube = false) {
     const apis = actualizarContadorApis();
-    localStorage.setItem("gemini_api_pool", apis.join("\n"));
-    document.getElementById("geminiKeysPool").value = apis.join("\n");
+    const textoApis = apis.join("\n");
+    localStorage.setItem("gemini_api_pool", textoApis);
+    document.getElementById("geminiKeysPool").value = textoApis;
     indiceApiActual = 0;
-    mostrarStatus("statusFoto", `Guardadas ${apis.length} clave(s) localmente.`);
+
+    if (subirANube) {
+      mostrarStatus("statusFoto", `Sincronizando ${apis.length} clave(s) en Firebase /apis...`);
+      try {
+        const res = await fetch(`${FIREBASE_URL}/apis.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(textoApis)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        mostrarStatus("statusFoto", `Guardadas ${apis.length} clave(s) localmente y sincronizadas con /apis (ESP32 + Termux).`);
+      } catch (err) {
+        mostrarStatus("statusFoto", `Guardadas localmente, pero fallo subida a /apis: ${err.message}`);
+      }
+    } else {
+      mostrarStatus("statusFoto", `Guardadas ${apis.length} clave(s) localmente.`);
+    }
   }
 
   function toggleMostrarKeys() {
@@ -550,7 +602,6 @@ AIzaSy..."></textarea>
     el.textContent = msg;
   }
 
-  // Saneamiento estricto a ASCII imprimible (32..126) para la fuente TFT del ESP32
   function limpiarParaCalc(txt) {
     return txt
       .replace(/á/g, "a").replace(/é/g, "e").replace(/í/g, "i").replace(/ó/g, "o").replace(/ú/g, "u")
@@ -567,6 +618,22 @@ AIzaSy..."></textarea>
       .replace(/\$/g, "")
       .replace(/[^\x0A\x20-\x7E]/g, "")
       .trim();
+  }
+
+  function ajustarLineasESP32(txt, maxLen = 42) {
+    const limpio = limpiarParaCalc(txt);
+    const out = [];
+    for (let linea of limpio.split(/\r?\n/)) {
+      linea = linea.trim();
+      while (linea.length > maxLen) {
+        let corte = linea.lastIndexOf(" ", maxLen);
+        if (corte <= 0) corte = maxLen;
+        out.push(linea.slice(0, corte).trim());
+        linea = linea.slice(corte).trim();
+      }
+      out.push(linea);
+    }
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 
   // ==========================================
@@ -713,8 +780,6 @@ AIzaSy..."></textarea>
     document.getElementById("statusFoto").style.display = "none";
   }
 
-  // CORREGIDO: Sube un string único a /fotos.json con cada Base64 separado por salto de línea (\n)
-  // tal como lo espera el parser del ESP32-S3 (Ranura 1, Ranura 2, ...)
   async function subirTodasRanuras() {
     if (listaImagenes.length === 0) {
       mostrarStatus("statusFoto", "Selecciona al menos 1 imagen.");
@@ -925,9 +990,9 @@ AIzaSy..."></textarea>
 
     let instruccionBase =
       "Analiza la imagen (puede estar rotada). Ignora encabezados y rubricas, resuelve cada problema numerado de la imagen. " +
-      "FORMATO OBLIGATORIO PARA PANTALLA PEQUENA: " +
+      "FORMATO OBLIGATORIO PARA PANTALLA PEQUENA (MAXIMO 42 CARACTERES POR RENGLON): " +
       "1) Usa texto plano ASCII sin LaTeX ni asteriscos (raiz(x), x^2, int_a^b). " +
-      "2) Pon cada paso matematico en un RENGLON NUEVO (usa saltos de linea reales entre cada ecuacion y entre cada problema, nunca pegues todo en un solo parrafo). " +
+      "2) Pon cada paso matematico en un RENGLON NUEVO de maximo 42 caracteres (usa saltos de linea reales entre cada ecuacion y entre cada problema, nunca pegues todo en un solo parrafo). " +
       "3) Separa cada problema con '--- PROBLEMA N ---'. ";
 
     if (reglasMaestro) {
@@ -956,9 +1021,10 @@ AIzaSy..."></textarea>
         continue;
       }
 
+      const textoAjustado = ajustarLineasESP32(resIA.texto);
       const bloque = (listaImagenes.length > 1)
-        ? `[HOJA ${numFoto}]\n${resIA.texto}`
-        : resIA.texto;
+        ? `[HOJA ${numFoto}]\n${textoAjustado}`
+        : textoAjustado;
 
       acumulado = acumulado ? `${acumulado}\n\n${bloque}` : bloque;
       areaRes.value = acumulado;
@@ -980,6 +1046,7 @@ AIzaSy..."></textarea>
   // CANAL 1: BUZÓN DE RESPUESTAS IA (/buzonIA)
   // ==========================================
   async function publicarEnBuzonIASilencioso(destino, mensajeLimpio) {
+    const mensajeAjustado = ajustarLineasESP32(mensajeLimpio);
     let historialActual = "";
     try {
       const resGet = await fetch(`${FIREBASE_URL}/buzonIA/historial.json`);
@@ -988,8 +1055,8 @@ AIzaSy..."></textarea>
     } catch (e) {}
 
     let nuevoHistorial = historialActual
-      ? `${historialActual}\n----------\n${mensajeLimpio}`
-      : mensajeLimpio;
+      ? `${historialActual}\n----------\n${mensajeAjustado}`
+      : mensajeAjustado;
 
     if (nuevoHistorial.length > 4500) {
       nuevoHistorial = nuevoHistorial.slice(nuevoHistorial.length - 4000);
@@ -1015,7 +1082,7 @@ AIzaSy..."></textarea>
   }
 
   async function enviarBuzonIA(destino, textoRaw) {
-    const limpio = limpiarParaCalc(textoRaw);
+    const limpio = ajustarLineasESP32(textoRaw);
     if (!limpio) {
       mostrarStatus("statusBuzonIA", "Texto vacio.");
       mostrarStatus("statusFoto", "Texto vacio.");
@@ -1119,7 +1186,80 @@ AIzaSy..."></textarea>
   }
 
   // ==========================================
-  // LEER ESTADO DE AMBOS CANALES (/buzonIA y /chat)
+  // CANAL 3: MONITOR / HISTORIAL DE TERMUX
+  // ==========================================
+  function renderFlagsColaTermux(colaObj) {
+    const el = document.getElementById("flagsColaTermux");
+    const chkChecked = document.getElementById("chkAutoTermux")?.checked ? "checked" : "";
+    const pills = ["C1", "C2", "C3"].map(id => {
+      const est = String(colaObj?.[id]?.estado || "libre").toUpperCase();
+      const activo = (est === "PENDIENTE" || est === "PROCESANDO");
+      return `<span class="flag-pill ${activo ? "unread" : ""}">${id}: ${est}</span>`;
+    }).join("");
+
+    el.innerHTML = `
+      ${pills}
+      <label class="auto-toggle">
+        <input type="checkbox" id="chkAutoTermux" ${chkChecked} onchange="toggleAutoMonitorTermux()" />
+        Auto-refresco (5s)
+      </label>
+    `;
+  }
+
+  function formatearHistorialTermux(lista) {
+    if (!Array.isArray(lista) || lista.length === 0) {
+      ultimaRespuestaTermuxCache = "";
+      return "(Sin registros de Termux todavia)";
+    }
+    ultimaRespuestaTermuxCache = lista[0]?.respuesta || "";
+    return lista.map((item, idx) => {
+      const hora = item.hora || "--:--:--";
+      const calc = item.calc || "C?";
+      const mod = item.modelo || "";
+      const preg = item.pregunta || "";
+      const resp = item.respuesta || "";
+      return `[#${idx + 1} | ${hora} | ${calc} | ${mod}]\nQ: ${preg}\nR:\n${resp}`;
+    }).join("\n==========================================\n");
+  }
+
+  function toggleAutoMonitorTermux() {
+    const activo = document.getElementById("chkAutoTermux").checked;
+    if (timerMonitorTermux) {
+      clearInterval(timerMonitorTermux);
+      timerMonitorTermux = null;
+    }
+    if (activo) {
+      leerCanales();
+      timerMonitorTermux = setInterval(leerCanales, 5000);
+    }
+  }
+
+  async function copiarUltimoTermuxABuzon() {
+    if (!ultimaRespuestaTermuxCache) {
+      mostrarStatus("statusTermux", "No hay respuesta de Termux para reenviar.");
+      return;
+    }
+    await enviarBuzonIA("todas", ultimaRespuestaTermuxCache);
+    mostrarStatus("statusTermux", "Ultima respuesta de Termux reenviada a Buzon IA (Todas).");
+  }
+
+  async function limpiarHistorialTermux() {
+    try {
+      await fetch(`${FIREBASE_URL}/historialTermux.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify([])
+      });
+      ultimaRespuestaTermuxCache = "";
+      mostrarStatus("statusTermux", "Historial de Termux vaciado.");
+      leerCanales();
+    } catch (err) {
+      mostrarStatus("statusTermux", "Error: " + err.message);
+    }
+  }
+
+  // ==========================================
+  // LEER ESTADO DE TODOS LOS CANALES
   // ==========================================
   function renderFlagsBar(containerId, obj) {
     const el = document.getElementById(containerId);
@@ -1135,9 +1275,11 @@ AIzaSy..."></textarea>
 
   async function leerCanales() {
     try {
-      const [iaData, chatData] = await Promise.all([
+      const [iaData, chatData, colaData, histTermuxData] = await Promise.all([
         fetch(`${FIREBASE_URL}/buzonIA.json`).then(r => r.json()),
-        fetch(`${FIREBASE_URL}/chat.json`).then(r => r.json())
+        fetch(`${FIREBASE_URL}/chat.json`).then(r => r.json()),
+        fetch(`${FIREBASE_URL}/colaIA.json`).then(r => r.json()),
+        fetch(`${FIREBASE_URL}/historialTermux.json`).then(r => r.json())
       ]);
 
       renderFlagsBar("flagsBuzonIA", iaData);
@@ -1147,9 +1289,14 @@ AIzaSy..."></textarea>
       renderFlagsBar("flagsChat", chatData);
       document.getElementById("viewChatGrupo").textContent =
         chatData && chatData.historial ? chatData.historial : "(Chat grupal vacio)";
+
+      renderFlagsColaTermux(colaData);
+      document.getElementById("viewMonitorTermux").textContent =
+        formatearHistorialTermux(histTermuxData);
     } catch (err) {
       document.getElementById("viewBuzonIA").textContent = "Error: " + err.message;
       document.getElementById("viewChatGrupo").textContent = "Error: " + err.message;
+      document.getElementById("viewMonitorTermux").textContent = "Error: " + err.message;
     }
   }
 
@@ -1186,6 +1333,7 @@ AIzaSy..."></textarea>
     else if (ruta === "/problemas") ayuda.textContent = "Escribe 1 problema por linea (max 40).";
     else if (ruta === "/diccionario") ayuda.textContent = "Escribe 1 descripcion por linea en el orden de los problemas.";
     else if (ruta === "/fotos") ayuda.textContent = "1 imagen JPEG en Base64 puro por linea (max 5 ranuras para el ESP32).";
+    else if (ruta === "/apis") ayuda.textContent = "1 clave API por linea (usadas por ESP32 y Termux).";
 
     const area = document.getElementById("contenidoSeccion");
     area.value = "Cargando...";
@@ -1231,7 +1379,7 @@ AIzaSy..."></textarea>
       return;
     }
 
-    const texto = (ruta === "/fotos")
+    const texto = (ruta === "/fotos" || ruta === "/apis")
       ? document.getElementById("contenidoSeccion").value.trim()
       : limpiarParaCalc(document.getElementById("contenidoSeccion").value);
 
